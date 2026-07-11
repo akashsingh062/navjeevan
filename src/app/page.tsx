@@ -31,11 +31,11 @@ import { useLanguage } from "@/context/LanguageContext";
 import { translations } from "@/lib/translations";
 import { Notice, GalleryItem } from "@/types";
 
-const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 function isRecent(dateStr: string) {
   const diff = Date.now() - new Date(dateStr).getTime();
-  return diff >= 0 && diff <= TWO_DAYS_MS;
+  return diff >= 0 && diff <= ONE_WEEK_MS;
 }
 
 const managementMembers = [
