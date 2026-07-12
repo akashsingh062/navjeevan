@@ -90,9 +90,13 @@ export default function ScrollRevealObserver() {
       observeElements();
     }, 150);
 
+    let debounceTimer: NodeJS.Timeout | null = null;
     const mutationObserver = new MutationObserver(() => {
-      injectRevealClasses();
-      observeElements();
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        injectRevealClasses();
+        observeElements();
+      }, 150);
     });
 
     mutationObserver.observe(document.body, {
@@ -102,6 +106,7 @@ export default function ScrollRevealObserver() {
 
     return () => {
       clearTimeout(timer);
+      if (debounceTimer) clearTimeout(debounceTimer);
       observer.disconnect();
       mutationObserver.disconnect();
     };
