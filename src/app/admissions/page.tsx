@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import ImageModal from "@/components/ImageModal";
+import dynamic from "next/dynamic";
 import SectionHeading from "@/components/SectionHeading";
+const ImageModal = dynamic(() => import("@/components/ImageModal"), { ssr: false });
 import { Download, FileCheck, AlertTriangle, Calendar, Gift, Percent, Clock, Megaphone, Compass, ClipboardCheck, Receipt, Send, Star, ArrowRight, CheckCircle2, GraduationCap, BookOpen, Users } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { translations } from "@/lib/translations";

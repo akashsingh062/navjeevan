@@ -10,19 +10,19 @@ export default function ScrollRevealObserver() {
     if (typeof window === "undefined") return;
 
     const injectRevealClasses = () => {
+      const main = document.querySelector("main");
+      if (!main) return;
 
-      const headers = document.querySelectorAll("h2, .section-title");
+      const headers = main.querySelectorAll("h2, .section-title");
       headers.forEach((header) => {
-
         if (header.closest("button") || header.closest("a") || header.closest("header") || header.closest("nav")) return;
         if (!header.classList.contains("reveal-on-scroll")) {
           header.classList.add("reveal-on-scroll", "reveal-fade-up");
         }
       });
 
-      const grids = document.querySelectorAll(".grid");
+      const grids = main.querySelectorAll(".grid");
       grids.forEach((grid) => {
-
         if (grid.closest("header") || grid.closest("nav")) return;
 
         const children = Array.from(grid.children);
@@ -41,9 +41,8 @@ export default function ScrollRevealObserver() {
         }
       });
 
-      const containers = document.querySelectorAll("main > div > section, main > section, .content-section");
+      const containers = main.querySelectorAll("main > div > section, main > section, .content-section");
       containers.forEach((section) => {
-
         if (!section.classList.contains("reveal-on-scroll") && !section.querySelector(".grid")) {
           section.classList.add("reveal-on-scroll", "reveal-fade-up");
         }
@@ -53,9 +52,12 @@ export default function ScrollRevealObserver() {
     injectRevealClasses();
 
     if (!window.IntersectionObserver) {
-      document.querySelectorAll(".reveal-on-scroll").forEach((el) => {
-        el.classList.add("revealed");
-      });
+      const main = document.querySelector("main");
+      if (main) {
+        main.querySelectorAll(".reveal-on-scroll").forEach((el) => {
+          el.classList.add("revealed");
+        });
+      }
       return;
     }
 
@@ -75,7 +77,9 @@ export default function ScrollRevealObserver() {
     }, observerOptions);
 
     const observeElements = () => {
-      const elements = document.querySelectorAll(".reveal-on-scroll");
+      const main = document.querySelector("main");
+      if (!main) return;
+      const elements = main.querySelectorAll(".reveal-on-scroll");
       elements.forEach((el) => {
         if (!el.classList.contains("revealed")) {
           observer.observe(el);

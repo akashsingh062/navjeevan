@@ -42,6 +42,7 @@ const stats = [
 export default function HeroSection() {
   const [current, setCurrent] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const goTo = useCallback(
     (indexOrUpdater: number | ((prev: number) => number)) => {
@@ -59,6 +60,7 @@ export default function HeroSection() {
   );
 
   useEffect(() => {
+    setMounted(true);
     const timer = setInterval(() => {
       goTo((c: number) => (c + 1) % slides.length);
     }, 3000);
@@ -73,26 +75,29 @@ export default function HeroSection() {
       style={{ height: "clamp(520px, 75vh, 900px)" }}
     >
       {/* Background slides */}
-      {slides.map((s, i) => (
-        <div
-          key={s.id}
-          className="absolute inset-0 transition-opacity duration-700"
-          style={{
-            opacity: i === current && !transitioning ? 1 : 0,
-            zIndex: i === current ? 1 : 0,
-          }}
-          aria-hidden={i !== current}
-        >
-          <Image
-            src={s.image}
-            alt={s.title}
-            fill
-            priority={i === 0}
-            className="object-cover"
-            sizes="100vw"
-          />
-        </div>
-      ))}
+      {slides.map((s, i) => {
+        if (i !== 0 && !mounted) return null;
+        return (
+          <div
+            key={s.id}
+            className="absolute inset-0 transition-opacity duration-700"
+            style={{
+              opacity: i === current && !transitioning ? 1 : 0,
+              zIndex: i === current ? 1 : 0,
+            }}
+            aria-hidden={i !== current}
+          >
+            <Image
+              src={s.image}
+              alt={s.title}
+              fill
+              priority={i === 0}
+              className="object-cover"
+              sizes="100vw"
+            />
+          </div>
+        );
+      })}
 
       {/* Overlays */}
       <div

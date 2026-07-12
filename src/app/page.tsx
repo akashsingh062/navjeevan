@@ -21,12 +21,13 @@ import {
   Download,
   Sparkles,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import HeroSection from "@/components/HeroSection";
 import NoticeCard from "@/components/NoticeCard";
-import NoticeDetailModal from "@/components/NoticeDetailModal";
-import GalleryGrid from "@/components/GalleryGrid";
+const NoticeDetailModal = dynamic(() => import("@/components/NoticeDetailModal"), { ssr: false });
+const GalleryGrid = dynamic(() => import("@/components/GalleryGrid"), { ssr: false });
 import CTASection from "@/components/CTASection";
-import ImageModal from "@/components/ImageModal";
+const ImageModal = dynamic(() => import("@/components/ImageModal"), { ssr: false });
 import { useLanguage } from "@/context/LanguageContext";
 import { translations } from "@/lib/translations";
 import { Notice, GalleryItem } from "@/types";
