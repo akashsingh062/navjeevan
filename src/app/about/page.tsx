@@ -167,39 +167,6 @@ export default function About() {
               </Link>
             </div>
 
-            {/* Director Card */}
-            <div className="bg-white border border-gray-200 rounded-3xl p-6 flex flex-col justify-between shadow-sm card-hover-lift group">
-              <div className="flex flex-col gap-4">
-                <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-accent/20 bg-neutral-light shrink-0">
-                  <Image
-                    src="/director.jpg"
-                    alt="Shri Sandeep Sharma"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    style={{ objectPosition: "center 15%" }}
-                  />
-                </div>
-                <div>
-                  <h4 className="text-base font-extrabold text-neutral-dark">
-                    {language === "en" ? "Shri Sandeep Sharma" : "श्री संदीप शर्मा"}
-                  </h4>
-                  <p className="text-xs text-accent font-bold mt-1 uppercase tracking-wider">
-                    {language === "en" ? "Managing Director" : "प्रबंध निदेशक"}
-                  </p>
-                </div>
-                <p className="text-xs text-neutral-body leading-relaxed line-clamp-3">
-                  {language === "en" ? "Welcome to our digital portal. Nav Jeevan stands for holistic growth, academic passion, and building moral foundations..." : "हमारे डिजिटल पोर्टल पर आपका स्वागत है। नव जीवन समग्र विकास, शैक्षणिक जुनून और नैतिक नींव के निर्माण के लिए प्रतिबद्ध है..."}
-                </p>
-              </div>
-              <Link
-                href="/about/message-director"
-                className="mt-6 inline-flex items-center gap-1.5 text-xs font-black text-primary hover:text-primary-hover active:scale-[0.98] transition-all"
-              >
-                <span>{language === "en" ? "Read Director's Message" : "निदेशक का संदेश पढ़ें"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
             {/* Principal Card */}
             <div className="bg-white border border-gray-200 rounded-3xl p-6 flex flex-col justify-between shadow-sm card-hover-lift group">
               <div className="flex flex-col gap-4">
@@ -229,6 +196,39 @@ export default function About() {
                 className="mt-6 inline-flex items-center gap-1.5 text-xs font-black text-primary hover:text-primary-hover active:scale-[0.98] transition-all"
               >
                 <span>{language === "en" ? "Read Principal's Message" : "प्रधानाचार्य का संदेश पढ़ें"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            
+            {/* Director Card */}
+            <div className="bg-white border border-gray-200 rounded-3xl p-6 flex flex-col justify-between shadow-sm card-hover-lift group">
+              <div className="flex flex-col gap-4">
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-accent/20 bg-neutral-light shrink-0">
+                  <Image
+                    src="/director.jpg"
+                    alt="Shri Sandeep Sharma"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    style={{ objectPosition: "center 15%" }}
+                  />
+                </div>
+                <div>
+                  <h4 className="text-base font-extrabold text-neutral-dark">
+                    {language === "en" ? "Shri Sandeep Sharma" : "श्री संदीप शर्मा"}
+                  </h4>
+                  <p className="text-xs text-accent font-bold mt-1 uppercase tracking-wider">
+                    {language === "en" ? "Managing Director" : "प्रबंध निदेशक"}
+                  </p>
+                </div>
+                <p className="text-xs text-neutral-body leading-relaxed line-clamp-3">
+                  {language === "en" ? "Welcome to our digital portal. Nav Jeevan stands for holistic growth, academic passion, and building moral foundations..." : "हमारे डिजिटल पोर्टल पर आपका स्वागत है। नव जीवन समग्र विकास, शैक्षणिक जुनून और नैतिक नींव के निर्माण के लिए प्रतिबद्ध है..."}
+                </p>
+              </div>
+              <Link
+                href="/about/message-director"
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-black text-primary hover:text-primary-hover active:scale-[0.98] transition-all"
+              >
+                <span>{language === "en" ? "Read Director's Message" : "निदेशक का संदेश पढ़ें"}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
