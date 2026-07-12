@@ -90,6 +90,7 @@ export default function GalleryFormSection({
   const [htmlInput, setHtmlInput] = useState("");
 
   const [selectedCategoryFolder, setSelectedCategoryFolder] = useState<string | null>(null);
+  const [sourceMap, setSourceMap] = useState<Record<string, string>>({});
 
   const extractImagesFromHtml = (htmlText: string): string[] => {
     const scontentRegex = /(https:\/\/[a-z0-9.-]+\.fbcdn\.net\/v\/[^"'\s>)}]+)/gi;
@@ -204,6 +205,22 @@ export default function GalleryFormSection({
     });
 
     toast.success(`Successfully extracted ${extracted.length} image(s) locally!`);
+    
+    // Map resolved image URLs to the original post link (preserving index)
+    setSourceMap(prev => {
+      const next = { ...prev };
+      extracted.forEach((img: string, idx: number) => {
+        try {
+          const u = new URL(htmlExtractorUrl);
+          u.searchParams.set("idx", String(idx));
+          next[img] = u.toString();
+        } catch {
+          next[img] = htmlExtractorUrl;
+        }
+      });
+      return next;
+    });
+
     setShowHtmlExtractor(false);
     setHtmlInput("");
   };
@@ -294,6 +311,22 @@ export default function GalleryFormSection({
           }
           return lines.join("\n");
         });
+
+        // Map resolved image URLs to the original post link (preserving index)
+        setSourceMap(prev => {
+          const next = { ...prev };
+          result.images.forEach((img: string, idx: number) => {
+            try {
+              const u = new URL(originalLink);
+              u.searchParams.set("idx", String(idx));
+              next[img] = u.toString();
+            } catch {
+              next[img] = originalLink;
+            }
+          });
+          return next;
+        });
+
         toast.success(`Successfully extracted ${result.images.length} direct image(s) from ${platformName}!`, { id: loadingToast });
       } else {
         toast.error(result.message || `Failed to extract images from ${platformName}. Make sure it is public.`, { id: loadingToast });
@@ -509,13 +542,15 @@ export default function GalleryFormSection({
           ? (capitalizedFileName ? `${baseTitle} - ${capitalizedFileName}` : baseTitle)
           : (capitalizedFileName || (isVideo ? `Event Video ${i + 1}` : `Web Photo ${i + 1}`));
 
+        const sourceUrl = sourceMap[resolvedLink] || "";
         const galleryRes = await fetch("/api/gallery", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             title: finalTitle,
             category: finalCategory,
-            imageUrl: resolvedLink
+            imageUrl: resolvedLink,
+            sourceUrl: sourceUrl
           })
         });
         const galleryResult = await galleryRes.json();

@@ -31,6 +31,7 @@ interface DBFaculty {
 interface DBGalleryItem {
   _id: { toString(): string };
   imageUrl: string;
+  sourceUrl?: string;
   category: string;
   title: string;
   uploadedAt: string;
@@ -144,6 +145,7 @@ export async function getGallery(): Promise<GalleryItem[]> {
       cachedGallery = rawGallery.map((g: DBGalleryItem) => ({
         id: g._id.toString(),
         imageUrl: g.imageUrl,
+        sourceUrl: g.sourceUrl || "",
         category: g.category,
         title: g.title,
         uploadedAt: g.uploadedAt

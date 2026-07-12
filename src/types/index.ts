@@ -25,6 +25,7 @@ export interface GalleryItem {
   _id?: string;
   id?: string;
   imageUrl: string;
+  sourceUrl?: string;
   category: string;
   title: string;
   uploadedAt: string;

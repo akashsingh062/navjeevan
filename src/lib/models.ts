@@ -15,6 +15,7 @@ const NoticeSchema = new Schema({
 
 const GallerySchema = new Schema({
   imageUrl: { type: String, required: true },
+  sourceUrl: { type: String, default: "" },
   category: {
     type: String,
     required: true
