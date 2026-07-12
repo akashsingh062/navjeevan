@@ -116,8 +116,8 @@ export const achievements: AchievementItem[] = [
       hi: "100% बोर्ड परीक्षा परिणाम"
     },
     desc: {
-      en: "Consecutive academic batches have achieved a 100% pass record in Class X standard curriculum tests, with top students scoring over 90% in Science and Math.",
-      hi: "लगातार शैक्षणिक बैचों ने कक्षा X मानक पाठ्यक्रम परीक्षाओं में 100% उत्तीर्ण रिकॉर्ड हासिल किया है, जिसमें शीर्ष छात्रों ने विज्ञान और गणित में 90% से अधिक अंक प्राप्त किए हैं।"
+      en: "Consecutive academic batches have achieved a 100% pass record in Class VIII standard curriculum tests, with top students scoring over 90% in Science and Math.",
+      hi: "लगातार शैक्षणिक बैचों ने कक्षा VIII मानक पाठ्यक्रम परीक्षाओं में 100% उत्तीर्ण रिकॉर्ड हासिल किया है, जिसमें शीर्ष छात्रों ने विज्ञान और गणित में 90% से अधिक अंक प्राप्त किए हैं।"
     },
     iconName: "BookOpen",
     color: "text-primary",
