@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getFaculty, createFacultyMember, deleteFacultyMember, updateFacultyMember } from "@/lib/dataManager";
+import { requireAdminSession } from "@/lib/adminSession";
 import { z } from "zod";
 
 const facultySchema = z.object({
@@ -23,6 +24,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const unauthorized = await requireAdminSession();
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     const validatedData = facultySchema.parse(body);
@@ -52,6 +56,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const unauthorized = await requireAdminSession();
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
@@ -73,6 +80,9 @@ export async function DELETE(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const unauthorized = await requireAdminSession();
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

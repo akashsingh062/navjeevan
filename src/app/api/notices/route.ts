@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getNotices, createNotice, deleteNotice, updateNotice } from "@/lib/dataManager";
+import { requireAdminSession } from "@/lib/adminSession";
 import { z } from "zod";
 
 const noticeSchema = z.object({
@@ -25,6 +26,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const unauthorized = await requireAdminSession();
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     const validatedData = noticeSchema.parse(body);
@@ -56,6 +60,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const unauthorized = await requireAdminSession();
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
@@ -78,6 +85,9 @@ export async function DELETE(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const unauthorized = await requireAdminSession();
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

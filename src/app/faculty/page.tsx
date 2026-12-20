@@ -8,14 +8,15 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export default function FacultyPage() {
   const { language } = useLanguage();
+  const isHindi = language === "hi";
   const [teachers, setTeachers] = useState<Faculty[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = language === "en"
-      ? "Our Experienced Faculty | Nav Jeevan Public School"
-      : "हमारे अनुभवी शिक्षक | नव जीवन पब्लिक स्कूल";
-  }, [language]);
+    document.title = isHindi
+      ? "हमारे अनुभवी शिक्षक | नव जीवन पब्लिक स्कूल"
+      : "Our Faculty | Nav Jeevan Public School";
+  }, [isHindi]);
 
   useEffect(() => {
     fetch("/api/faculty")
@@ -30,40 +31,52 @@ export default function FacultyPage() {
         console.error("Failed to load faculty:", err);
         setLoading(false);
       });
-  }, []);
+  }, [isHindi]);
 
   return (
-    <div className="py-12 bg-white flex-1 animate-fade-in-up">
+    <div className="py-12 sm:py-16 bg-background flex-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-14 text-left">
-          <span className="text-[10px] uppercase font-black text-accent bg-accent/15 px-3 py-1 rounded-full tracking-wider inline-block mb-3">
-            {language === "en" ? "Our Mentors" : "हमारे मार्गदर्शक"}
-          </span>
+        <div className="mb-10 pb-6 border-b border-border text-left">
           <SectionHeading
             as="h1"
-            title={language === "en" ? "Meet Our Dedicated Faculty" : "हमारे समर्पित शिक्षकों से मिलें"}
-            subtitle={language === "en"
-              ? "The educators, subject experts, and administrative leaders who guide children in Khabharabhar, Kaptanganj."
-              : "वे शिक्षक, विषय विशेषज्ञ और प्रशासनिक नेता जो खबरभार, कप्तानगंज में बच्चों का मार्गदर्शन करते हैं।"}
+            title={
+              isHindi
+                ? "हमारे समर्पित शिक्षकों से मिलें"
+                : "Meet our faculty"
+            }
+            subtitle={
+              isHindi
+                ? "खभराभार, कप्तानगंज में बच्चों का मार्गदर्शन करने वाले शिक्षक और विषय विशेषज्ञ।"
+                : "The educators and subject specialists guiding students every day in Khabharabhar, Kaptanganj."
+            }
           />
         </div>
 
         {loading ? (
-          <div className="text-center py-16">
-            <p className="text-sm font-semibold text-neutral-body animate-pulse">
-              {language === "en" ? "Loading faculty profiles..." : "शिक्षक प्रोफाइल लोड हो रही है..."}
-            </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-border bg-surface overflow-hidden animate-pulse"
+              >
+                <div className="aspect-4/5 bg-neutral-light" />
+                <div className="p-5 space-y-2.5">
+                  <div className="h-5 bg-neutral-light rounded w-2/3" />
+                  <div className="h-4 bg-neutral-light rounded w-1/3" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : teachers.length === 0 ? (
-          <div className="text-center py-16 bg-neutral-light border border-gray-200 rounded-3xl p-6">
-            <p className="text-sm font-semibold text-neutral-body">
-              {language === "en"
-                ? "Faculty profiles are currently being updated by the administrator."
-                : "शिक्षक प्रोफाइल वर्तमान में प्रशासक द्वारा अपडेट की जा रही हैं।"}
+          <div className="text-center py-16 bg-surface border border-border rounded-xl p-6">
+            <p className="text-sm text-neutral-body">
+              {isHindi
+                ? "शिक्षक प्रोफाइल वर्तमान में प्रशासक द्वारा अपडेट की जा रही हैं।"
+                : "Faculty profiles are currently being updated by the school office."}
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {teachers.map((member) => (
               <TeacherCard key={member.id} member={member} />
             ))}

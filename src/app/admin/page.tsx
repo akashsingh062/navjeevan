@@ -15,6 +15,7 @@ type TabName = "notices" | "gallery" | "faculty";
 
 export default function AdminDashboard() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authChecking, setAuthChecking] = useState(true);
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
@@ -40,10 +41,24 @@ export default function AdminDashboard() {
   });
 
   useEffect(() => {
-    const token = localStorage.getItem("navjeevan_admin_auth");
-    if (token === "navjeevan-auth-token-2026") {
-      setIsLoggedIn(true);
-    }
+    let active = true;
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        setIsLoggedIn(Boolean(data?.authenticated));
+      })
+      .catch(() => {
+        if (!active) return;
+        setIsLoggedIn(false);
+      })
+      .finally(() => {
+        if (!active) return;
+        setAuthChecking(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -60,8 +75,8 @@ export default function AdminDashboard() {
       });
       const result = await res.json();
       if (res.ok && result.success) {
-        localStorage.setItem("navjeevan_admin_auth", result.token);
         setIsLoggedIn(true);
+        setLoginPassword("");
         toast.success("Welcome back, administrator!", { id: loadingToast });
       } else {
         setLoginError(result.message || "Invalid credentials.");
@@ -75,8 +90,12 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("navjeevan_admin_auth");
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } catch {
+      // Clear local UI state even if network call fails
+    }
     setIsLoggedIn(false);
     setLoginUsername("");
     setLoginPassword("");
@@ -123,6 +142,14 @@ export default function AdminDashboard() {
     { name: "gallery" as TabName, label: "Photo Gallery Logs", icon: Camera, desc: "Register photo logs from school functions.", color: "text-amber-500", bgColor: "bg-amber-500" },
     { name: "faculty" as TabName, label: "Teacher Profile", icon: Users, desc: "Add newly joined educators and mentors.", color: "text-emerald-500", bgColor: "bg-emerald-500" }
   ];
+
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-[#0F172A] flex items-center justify-center text-white/70 text-sm font-medium">
+        Checking session...
+      </div>
+    );
+  }
 
   if (!isLoggedIn) {
     return (

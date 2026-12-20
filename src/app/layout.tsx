@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
+import { Bricolage_Grotesque, Hind, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
@@ -10,10 +10,24 @@ import ScrollRevealObserver from "@/components/ScrollRevealObserver";
 import PWARegister from "@/components/PWARegister";
 import { Analytics } from "@vercel/analytics/next";
 
-const outfit = Outfit({
-  variable: "--font-sans",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
+
+const hind = Hind({
+  variable: "--font-hind",
+  subsets: ["latin", "devanagari"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  variable: "--font-noto-deva",
+  subsets: ["devanagari"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -28,7 +42,7 @@ export const metadata: Metadata = {
     template: "%s | Nav Jeevan Public School",
   },
   description:
-    "Welcome to Nav Jeevan Public School Khabharabhar, Kaptanganj. Experience premier UP education at NJPS Kushinagar with smart classrooms, advanced computer IT labs, and holistic student guidance. Apply now!",
+    "Welcome to Nav Jeevan Public School Khabharabhar, Kaptanganj. Experience premier UP education at NJPS Kushinagar with smart classrooms, advanced computer IT labs, and holistic student guidance.",
   keywords: [
     "Nav Jeevan Public School",
     "Nav Jeevan Public School Khabharabhar",
@@ -90,7 +104,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#D4621A",
+  themeColor: "#B34B0E",
 };
 
 export default function RootLayout({
@@ -101,14 +115,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} h-full`}
-      style={{ overflowX: "clip" }}
+      className={`${bricolage.variable} ${hind.variable} ${notoDevanagari.variable} h-full`}
       data-scroll-behavior="smooth"
     >
-      <body
-        className="min-h-full flex flex-col bg-[#FAFAF7] text-neutral-dark font-sans antialiased select-text"
-        style={{ overflowX: "clip" }}
-      >
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans antialiased select-text">
         <LanguageProvider>
           <PWARegister />
           <ScrollRevealObserver />
@@ -117,10 +127,13 @@ export default function RootLayout({
             reverseOrder={false}
             toastOptions={{
               style: {
-                fontFamily: "Outfit, sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: "14px",
                 fontWeight: "600",
-                borderRadius: "12px",
+                borderRadius: "10px",
+                border: "1px solid var(--border)",
+                color: "var(--ink)",
+                background: "var(--surface)",
               },
             }}
           />

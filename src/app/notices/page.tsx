@@ -8,15 +8,15 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export default function NoticesPage() {
   const { language } = useLanguage();
+  const isHindi = language === "hi";
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title =
-      language === "en"
-        ? "Notice Board | Nav Jeevan Public School"
-        : "सूचना पट्ट | नव जीवन पब्लिक स्कूल";
-  }, [language]);
+    document.title = isHindi
+      ? "सूचना पट्ट | नव जीवन पब्लिक स्कूल"
+      : "Notice Board | Nav Jeevan Public School";
+  }, [isHindi]);
 
   useEffect(() => {
     fetch("/api/notices")
@@ -34,39 +34,39 @@ export default function NoticesPage() {
   }, []);
 
   return (
-    <div className="py-12 bg-white flex-1 animate-fade-in-up">
+    <div className="py-12 sm:py-16 bg-background flex-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-14 text-left">
-          <span className="text-[10px] uppercase font-black text-accent bg-accent/15 px-3 py-1 rounded-full tracking-wider inline-block mb-3">
-            {language === "en" ? "School Bulletins" : "स्कूल बुलेटिन"}
-          </span>
+        <div className="mb-10 pb-6 border-b border-border text-left">
           <SectionHeading
             as="h1"
             title={
-              language === "en"
-                ? "Official School Notice Board"
-                : "आधिकारिक स्कूल सूचना पट्ट"
+              isHindi
+                ? "आधिकारिक स्कूल सूचना पट्ट"
+                : "School notice board"
             }
             subtitle={
-              language === "en"
-                ? "Stay updated with UP announcements, exam calendars, summer/winter holiday notices, and parents directives."
-                : "UP घोषणाओं, परीक्षा कैलेंडर, ग्रीष्मकालीन/शीतकालीन अवकाश सूचनाओं और अभिभावकों के निर्देशों के साथ अपडेट रहें।"
+              isHindi
+                ? "घोषणाओं, परीक्षा कैलेंडर, अवकाश सूचनाओं और अभिभावकों के लिए परिपत्रों की जानकारी।"
+                : "Announcements, exam schedules, holiday notices, and circulars for parents and students."
             }
           />
         </div>
 
         {loading ? (
-          <div className="text-center py-16">
-            <p className="text-sm font-semibold text-neutral-body animate-pulse">
-              {language === "en"
-                ? "Loading notices..."
-                : "सूचनाएं लोड हो रही हैं..."}
-            </p>
+          <div className="flex flex-col gap-3.5">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="bg-surface border border-border rounded-xl p-5 animate-pulse"
+              >
+                <div className="h-3.5 bg-neutral-light rounded w-24 mb-3" />
+                <div className="h-5 bg-neutral-light rounded w-2/3 mb-2" />
+                <div className="h-4 bg-neutral-light rounded w-full" />
+              </div>
+            ))}
           </div>
         ) : (
-          <div className="mt-6">
-            <NoticesClient initialNotices={notices} />
-          </div>
+          <NoticesClient initialNotices={notices} />
         )}
       </div>
     </div>

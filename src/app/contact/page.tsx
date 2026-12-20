@@ -32,52 +32,34 @@ export default function ContactPage() {
   const t = translations[language];
 
   return (
-    <div className="py-0 bg-background flex-1 animate-fade-in-up">
+    <div className="bg-background flex-1">
 
       {/* ──────────── HERO BANNER ──────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#1A1A2E] via-[#2a1e3a] to-[#0F172A] text-white py-16 md:py-24 animate-gradient-shift" style={{ backgroundSize: "200% 200%" }}>
-        {/* Decorative elements */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[120px] -mr-32 -mt-32 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-accent/15 rounded-full blur-[100px] -ml-20 -mb-20 pointer-events-none" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[150px] pointer-events-none" />
-
-        {/* Floating decorative icons */}
-        <div className="absolute top-12 right-[15%] opacity-10 animate-float-slow pointer-events-none hidden md:block">
-          <Phone className="w-12 h-12" />
-        </div>
-        <div className="absolute bottom-16 right-[25%] opacity-10 animate-float pointer-events-none hidden md:block">
-          <Mail className="w-10 h-10" />
-        </div>
-        <div className="absolute top-20 left-[20%] opacity-[0.07] animate-float pointer-events-none hidden lg:block">
-          <GraduationCap className="w-16 h-16" />
-        </div>
-
-        {/* Dot pattern overlay */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="on-dark bg-neutral-dark text-on-dark py-14 sm:py-18 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl text-left">
-            <span className="inline-flex items-center gap-2 text-[10px] uppercase font-black text-white/90 bg-white/10 border border-white/15 px-4 py-1.5 rounded-full tracking-widest mb-5 select-none backdrop-blur-sm">
-              <Star className="w-3 h-3 text-primary" />
-              {t.contact.bannerTag}
-            </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] font-black tracking-tight leading-[1.1] mb-5">
-              <span className="bg-gradient-to-r from-white via-white to-white/70 bg-clip-text text-transparent">
-                {t.contact.bannerTitle}
-              </span>
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] leading-[1.1] mb-4 text-on-dark">
+              {t.contact.bannerTitle}
             </h1>
-            <p className="text-sm sm:text-base text-white/60 leading-relaxed font-medium max-w-2xl">
+            <p className="text-base text-on-dark-subtle leading-relaxed max-w-[60ch]">
               {t.contact.bannerDesc}
             </p>
 
-            {/* Quick action pills */}
-            <div className="flex flex-wrap gap-3 mt-8">
-              <a href="tel:+919889897057" className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-primary/20 hover:shadow-primary/30">
-                <Phone className="w-3.5 h-3.5" />
-                <span>{language === "en" ? "Call Now" : "अभी कॉल करें"}</span>
+            <div className="flex flex-wrap gap-3 mt-7">
+              <a
+                href="tel:+919889897057"
+                className="inline-flex items-center justify-center gap-2 px-5 min-h-[46px] bg-primary hover:bg-primary-hover text-white rounded-lg text-sm font-semibold transition-colors"
+              >
+                <Phone className="w-4 h-4" />
+                <span>{language === "en" ? "Call now" : "अभी कॉल करें"}</span>
               </a>
-              <a href="https://wa.me/919415906899" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 hover:border-white/25 text-white rounded-xl text-xs font-bold transition-all backdrop-blur-sm">
-                <MessageSquare className="w-3.5 h-3.5" />
+              <a
+                href="https://wa.me/919415906899"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 min-h-[46px] bg-transparent hover:bg-white/10 border border-white/30 text-on-dark rounded-lg text-sm font-semibold transition-colors"
+              >
+                <MessageSquare className="w-4 h-4" />
                 <span>{language === "en" ? "WhatsApp" : "व्हाट्सएप"}</span>
               </a>
             </div>
@@ -85,39 +67,26 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
 
         {/* ──────────── HELPLINE DIRECTORY ──────────── */}
-        <section className="mb-20">
+        <section className="mb-16">
           <SectionHeading
-            accent={t.contact.bannerTag}
             title={t.contact.helplineTitle}
             subtitle={t.contact.helplineSubtitle}
             centered
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-10">
             {contactDirectory.map((card, idx) => {
               const CardIcon = iconMap[card.iconName];
               return (
                 <div
                   key={idx}
-                  className="group relative bg-surface border border-border rounded-3xl p-6 shadow-xs card-hover-lift flex flex-col justify-between overflow-hidden text-left"
+                  className="bg-surface border border-border rounded-xl p-6 hover:border-border-strong transition-colors flex flex-col justify-between text-left"
                 >
-                  {/* Gradient top accent stripe */}
-                  <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${
-                    idx === 0 ? "from-primary to-primary-hover" :
-                    idx === 1 ? "from-emerald-500 to-emerald-600" :
-                    idx === 2 ? "from-emerald-400 to-emerald-600" :
-                    "from-accent to-accent-hover"
-                  }`} />
-
-                  {/* Hover glow */}
-                  <div className="absolute -top-24 -right-24 w-48 h-48 rounded-full bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-                  <div className="relative z-10">
-                    {/* Icon with float offset effect */}
-                    <div className={`w-12 h-12 rounded-2xl ${card.accentBg} ${card.accentText} flex items-center justify-center mb-5 shrink-0 shadow-sm group-hover:shadow-md transition-shadow border border-border/50`}>
+                  <div>
+                    <div className="w-11 h-11 rounded-lg bg-primary-light text-primary flex items-center justify-center mb-4 shrink-0">
                       <CardIcon className="w-5.5 h-5.5" />
                     </div>
 

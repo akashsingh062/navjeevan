@@ -7,27 +7,26 @@ import {
   Bell,
   Lock,
   ChevronRight,
-  Target,
-  Lightbulb,
-  Compass,
   Users,
   BookOpen,
   ArrowRight,
   Phone,
-  Award,
-  HeartHandshake,
-  ShieldCheck,
-  Paperclip,
   Download,
-  Sparkles,
+  Paperclip,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import HeroSection from "@/components/HeroSection";
 import NoticeCard from "@/components/NoticeCard";
-const NoticeDetailModal = dynamic(() => import("@/components/NoticeDetailModal"), { ssr: false });
-const GalleryGrid = dynamic(() => import("@/components/GalleryGrid"), { ssr: false });
+const NoticeDetailModal = dynamic(() => import("@/components/NoticeDetailModal"), {
+  ssr: false,
+});
+const GalleryGrid = dynamic(() => import("@/components/GalleryGrid"), {
+  ssr: false,
+});
 import CTASection from "@/components/CTASection";
-const ImageModal = dynamic(() => import("@/components/ImageModal"), { ssr: false });
+const ImageModal = dynamic(() => import("@/components/ImageModal"), {
+  ssr: false,
+});
 import { useLanguage } from "@/context/LanguageContext";
 import { translations } from "@/lib/translations";
 import { Notice, GalleryItem } from "@/types";
@@ -50,8 +49,8 @@ const managementMembers = [
       hi: "प्रबंधक",
     },
     photo: "/manager.jpg",
-    // 1396×1864 — tall portrait headshot, centered face, solid bg
     imgPosition: "center 20%",
+    href: "/about/message-manager",
   },
   {
     name: {
@@ -63,8 +62,8 @@ const managementMembers = [
       hi: "प्रधानाचार्य",
     },
     photo: "/principle.jpeg",
-    // 552×619 — near-square, sitting at desk, face in upper portion
     imgPosition: "center 25%",
+    href: "/about/message-principal",
   },
   {
     name: {
@@ -76,13 +75,22 @@ const managementMembers = [
       hi: "प्रबंध निदेशक",
     },
     photo: "/director.jpg",
-    // 1000×1224 — portrait headshot, slightly tilted, teal bg
     imgPosition: "center 15%",
-  }
+    href: "/about/message-director",
+  },
 ];
+
+const categoryBadgeStyles: Record<string, string> = {
+  Admission: "bg-status-blue-bg text-status-blue border-status-blue/20",
+  Holiday: "bg-status-green-bg text-status-green border-status-green/20",
+  Exam: "bg-status-red-bg text-status-red border-status-red/20",
+  General: "bg-status-amber-bg text-status-amber border-status-amber/20",
+  Others: "bg-status-slate-bg text-status-slate border-status-slate/20",
+};
 
 export default function Home() {
   const { language } = useLanguage();
+  const isHindi = language === "hi";
   const t = translations[language];
   const [notices, setNotices] = useState<Notice[]>([]);
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
@@ -101,16 +109,12 @@ export default function Home() {
     ]).then(([noticesData, galleryData]) => {
       if (noticesData) {
         setNotices(
-          Array.isArray(noticesData)
-            ? noticesData
-            : (noticesData.notices ?? []),
+          Array.isArray(noticesData) ? noticesData : (noticesData.notices ?? []),
         );
       }
       if (galleryData) {
         setGalleryItems(
-          Array.isArray(galleryData)
-            ? galleryData
-            : (galleryData.gallery ?? []),
+          Array.isArray(galleryData) ? galleryData : (galleryData.gallery ?? []),
         );
       }
       setLoading(false);
@@ -124,653 +128,447 @@ export default function Home() {
     <div className="flex flex-col flex-1">
       <HeroSection />
 
-      {/* ─── Gradient divider ─────────────────────────────────── */}
-      <div className="section-gradient-divider" />
-
-      {/* ─── Notices + Sidebar ─────────────────────────────────── */}
-      <section className="py-10 sm:py-12 bg-neutral-light">
+      {/* ─── Notices + Admissions Desk ────────────────────────────── */}
+      <section className="py-14 sm:py-18 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-            {/* Notices column */}
-            <div className="lg:col-span-2 bg-white rounded-2xl border border-border shadow-sm overflow-hidden text-left reveal-on-scroll reveal-fade-right">
-              {/* Header with gradient accent */}
-              <div className="relative px-4 sm:px-5 py-4 bg-primary text-white overflow-hidden">
-                <div className="absolute inset-0 bg-linear-to-r from-primary via-primary to-[#B8521A] opacity-100" />
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-10 -mt-10" />
-                <div className="relative flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
-                      <Bell className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h2 className="text-sm font-extrabold uppercase tracking-wide">
-                        {language === "en" ? "Latest Notices" : "नवीनतम सूचनाएँ"}
-                      </h2>
-                      <p className="text-[10px] text-white/60 font-medium">
-                        {language === "en" ? "Important updates & announcements" : "महत्वपूर्ण अपडेट और घोषणाएं"}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/notices"
-                    className="flex items-center gap-1 text-[11px] font-bold text-white/70 hover:text-white transition-colors bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg"
-                  >
-                    <span>{language === "en" ? "View All" : "सभी देखें"}</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Notices list */}
+            <div className="lg:col-span-8 text-left min-w-0">
+              <div className="flex flex-wrap items-end justify-between gap-4 pb-5 mb-6 border-b border-border">
+                <div>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.02em]">
+                    {isHindi ? "नवीनतम सूचनाएँ" : "Latest notices"}
+                  </h2>
+                  <p className="text-sm sm:text-base text-neutral-body mt-1">
+                    {isHindi
+                      ? "विद्यालय से महत्वपूर्ण अपडेट और परिपत्र।"
+                      : "Updates, holidays, exam schedules, and circulars from school."}
+                  </p>
                 </div>
+                <Link
+                  href="/notices"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline whitespace-nowrap"
+                >
+                  <span>{isHindi ? "सभी देखें" : "View all notices"}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </Link>
               </div>
 
-              <div className="p-4">
-                {loading ? (
-                  <div className="flex flex-col gap-3 py-6">
-                    {[1, 2, 3].map((i) => (
-                      <div key={i} className="animate-pulse flex gap-3 p-3">
-                        <div className="w-12 h-12 bg-gray-200 rounded-xl shrink-0" />
-                        <div className="flex-1 space-y-2">
-                          <div className="h-3 bg-gray-200 rounded w-1/3" />
-                          <div className="h-4 bg-gray-200 rounded w-2/3" />
-                          <div className="h-3 bg-gray-200 rounded w-full" />
-                        </div>
+              {loading ? (
+                <div className="flex flex-col gap-3">
+                  {[1, 2, 3].map((i) => (
+                    <div
+                      key={i}
+                      className="bg-surface border border-border rounded-xl p-5 animate-pulse"
+                    >
+                      <div className="h-3.5 bg-neutral-light rounded w-28 mb-3" />
+                      <div className="h-5 bg-neutral-light rounded w-2/3 mb-2" />
+                      <div className="h-4 bg-neutral-light rounded w-full" />
+                    </div>
+                  ))}
+                </div>
+              ) : previewNotices.length === 0 ? (
+                <div className="bg-surface border border-border rounded-xl py-12 px-6 text-center">
+                  <Bell className="w-7 h-7 text-neutral-muted/60 mx-auto mb-2.5" />
+                  <p className="text-sm text-neutral-body">
+                    {isHindi
+                      ? "अभी तक कोई सूचना पोस्ट नहीं की गई है।"
+                      : "No notices have been posted yet."}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {/* Desktop notices */}
+                  <div className="hidden md:flex flex-col gap-3.5">
+                    {previewNotices.map((notice) => (
+                      <div key={notice.id || notice._id} className="relative">
+                        {isRecent(notice.date) && (
+                          <span className="new-badge absolute top-4 right-32 z-10 pointer-events-none">
+                            {isHindi ? "नया" : "New"}
+                          </span>
+                        )}
+                        <NoticeCard
+                          notice={notice}
+                          onClick={() => setSelectedNotice(notice)}
+                        />
                       </div>
                     ))}
                   </div>
-                ) : previewNotices.length === 0 ? (
-                  <div className="text-center py-10">
-                    <div className="w-14 h-14 bg-neutral-light rounded-2xl flex items-center justify-center mx-auto mb-3">
-                      <Bell className="w-7 h-7 text-neutral-body/40" />
-                    </div>
-                    <p className="text-xs text-neutral-body italic">
-                      {language === "en"
-                        ? "No notices posted yet."
-                        : "अभी तक कोई सूचना पोस्ट नहीं की गई है।"}
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    {/* Desktop notices */}
-                    <div className="hidden md:flex flex-col gap-4">
-                      {previewNotices.map((notice) => (
-                        <div key={notice.id || notice._id} className="relative">
-                          {isRecent(notice.date) && (
-                            <span className="new-badge absolute -top-2 -right-2 z-10">
-                              NEW
-                            </span>
-                          )}
-                          <NoticeCard
-                            notice={notice}
-                            onClick={() => setSelectedNotice(notice)}
-                          />
-                        </div>
-                      ))}
-                    </div>
 
-                    {/* Mobile notices */}
-                    <div className="md:hidden flex flex-col gap-3">
-                      {previewNotices.map((notice) => {
-                        const isImportant = notice.isImportant;
-                        const borderColors = {
-                          red: "border-l-red-500",
-                          amber: "border-l-amber-500",
-                          green: "border-l-emerald-500",
-                          blue: "border-l-blue-500",
-                          purple: "border-l-purple-500",
-                        };
-                        const categoryBorders = {
-                          Admission: "border-l-blue-500",
-                          Holiday: "border-l-emerald-500",
-                          Exam: "border-l-red-500",
-                          General: "border-l-amber-500",
-                          Others: "border-l-purple-500",
-                        };
-                        const categoryBadges = {
-                          Admission:
-                            "bg-blue-55/10 text-blue-700 border border-blue-200/50",
-                          Holiday:
-                            "bg-emerald-55/10 text-emerald-700 border border-emerald-200/50",
-                          Exam: "bg-red-55/10 text-red-700 border border-red-200/50",
-                          General:
-                            "bg-amber-55/10 text-amber-700 border border-amber-200/50",
-                          Others:
-                            "bg-purple-55/10 text-purple-700 border border-purple-200/50",
-                        };
-                        const activeBorderColor = isImportant
-                          ? (borderColors[notice.importanceColor ?? "red"] ??
-                            "border-l-red-500")
-                          : (categoryBorders[
-                            notice.category as keyof typeof categoryBorders
-                          ] ?? categoryBorders.Others);
-                        const activeBadgeStyle =
-                          categoryBadges[
-                          notice.category as keyof typeof categoryBadges
-                          ] ?? categoryBadges.Others;
-
-                        return (
-                          <div
-                            key={notice.id || notice._id}
-                            onClick={() => setSelectedNotice(notice)}
-                            className={`relative p-3 bg-neutral-light border border-gray-200 border-l-4 ${activeBorderColor} rounded-xl shadow-3xs flex flex-col gap-2 text-left cursor-pointer hover:shadow-xs hover:border-primary/30 transition-all`}
-                          >
-                            {isRecent(notice.date) && (
-                              <span className="new-badge absolute -top-1.5 -right-1.5 z-10">
-                                NEW
-                              </span>
-                            )}
-                            <div className="flex items-center justify-between gap-2">
+                  {/* Mobile notices */}
+                  <div className="md:hidden flex flex-col gap-3">
+                    {previewNotices.map((notice) => {
+                      const badgeStyle =
+                        categoryBadgeStyles[notice.category] ??
+                        categoryBadgeStyles.Others;
+                      return (
+                        <article
+                          key={notice.id || notice._id}
+                          onClick={() => setSelectedNotice(notice)}
+                          className="p-4 bg-surface border border-border rounded-xl flex flex-col gap-2 text-left cursor-pointer hover:border-border-strong transition-colors"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
                               <span
-                                className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-md tracking-wider ${activeBadgeStyle}`}
+                                className={`text-xs font-medium px-2 py-0.5 rounded-full border ${badgeStyle}`}
                               >
                                 {notice.category}
                               </span>
-                              <span className="text-[9px] text-neutral-body font-bold">
-                                {new Date(notice.date).toLocaleDateString(
-                                  "en-IN",
-                                  { day: "numeric", month: "short" },
-                                )}
-                              </span>
-                            </div>
-
-                            <div className="flex items-start justify-between gap-2.5 min-w-0">
-                              <h4 className="text-xs font-extrabold text-neutral-dark leading-snug break-words flex-1">
-                                {isImportant && (
-                                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 mr-1.5 align-middle animate-pulse" />
-                                )}
-                                <span className="align-middle">
-                                  {notice.title}
+                              {isRecent(notice.date) && (
+                                <span className="new-badge">
+                                  {isHindi ? "नया" : "New"}
                                 </span>
-                              </h4>
-                              {notice.attachmentUrl && (
-                                <a
-                                  href={`/api/notices/download?url=${encodeURIComponent(notice.attachmentUrl)}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="p-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors shrink-0 flex items-center justify-center"
-                                  title="Download Circular"
-                                >
-                                  <Paperclip className="w-3.5 h-3.5" />
-                                </a>
                               )}
                             </div>
+                            <time
+                              dateTime={notice.date}
+                              className="text-xs text-neutral-muted tabular-nums"
+                            >
+                              {new Date(notice.date).toLocaleDateString("en-IN", {
+                                day: "numeric",
+                                month: "short",
+                              })}
+                            </time>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
+
+                          <div className="flex items-start justify-between gap-3 min-w-0">
+                            <h3 className="font-display text-[15px] font-semibold text-foreground leading-snug wrap-break-word flex-1">
+                              {notice.title}
+                            </h3>
+                            {notice.attachmentUrl && (
+                              <a
+                                href={`/api/notices/download?url=${encodeURIComponent(
+                                  notice.attachmentUrl,
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center justify-center w-9 h-9 bg-primary-light hover:bg-primary/15 text-primary rounded-lg transition-colors shrink-0"
+                                aria-label="Download Circular"
+                              >
+                                <Paperclip className="w-4 h-4" />
+                              </a>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
 
-            {selectedNotice && (
-              <NoticeDetailModal
-                isOpen={!!selectedNotice}
-                notice={selectedNotice}
-                onClose={() => setSelectedNotice(null)}
-                language={language}
-              />
-            )}
-
-            {/* Sidebar */}
-            <div className="hidden md:flex flex-col gap-5 text-left reveal-on-scroll reveal-fade-left">
-              {/* Staff Portal Card */}
-              <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden card-accent-bottom">
-                <div className="relative px-5 py-3.5 bg-neutral-dark text-white overflow-hidden">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full -mr-8 -mt-8" />
-                  <div className="relative flex items-center gap-2">
-                    <Lock className="w-4 h-4" />
-                    <h2 className="text-sm font-extrabold uppercase tracking-wide">
-                      {t.nav.staffPortal}
-                    </h2>
-                  </div>
+            {/* Sidebar: Admissions + Staff portal */}
+            <aside className="lg:col-span-4 flex flex-col gap-5 text-left min-w-0">
+              {/* Admissions panel */}
+              <div className="on-dark bg-accent rounded-xl p-6 text-white flex flex-col gap-4">
+                <div>
+                  <p className="text-xs font-medium text-accent-soft-text">
+                    {isHindi ? "सत्र 2026–27" : "Session 2026–27"}
+                  </p>
+                  <h3 className="font-display text-xl font-bold text-white mt-0.5 leading-snug">
+                    {isHindi ? "प्रवेश खुले हैं" : "Admissions open"}
+                  </h3>
+                  <p className="text-sm text-accent-warm-text leading-relaxed mt-2">
+                    {isHindi
+                      ? "नर्सरी से कक्षा VIII तक पंजीकरण खुला है। हिंदी और अंग्रेज़ी माध्यम।"
+                      : "Enrollment open for Nursery to Class VIII in Hindi and English medium."}
+                  </p>
                 </div>
-                <div className="p-5 flex flex-col gap-4">
-                  <div className="w-16 h-16 bg-primary-light rounded-2xl flex items-center justify-center mx-auto animate-glow-pulse">
-                    <Lock className="w-8 h-8 text-primary" />
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm font-bold text-neutral-dark">
-                      {language === "en"
-                        ? "School Administration"
-                        : "विद्यालय प्रशासन"}
-                    </p>
-                    <p className="text-xs text-neutral-body mt-1">
-                      {language === "en"
-                        ? "Manage notices, faculty, gallery and school records."
-                        : "सूचनाओं, शिक्षकों, गैलरी और विद्यालय के रिकॉर्ड का प्रबंधन करें।"}
-                    </p>
-                  </div>
+
+                <div className="flex flex-col gap-2.5 pt-1">
                   <Link
-                    href="/admin"
-                    className="flex items-center justify-center gap-2 w-full py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-sm transition-all hover:shadow-lg"
+                    href="/admissions?tab=apply"
+                    className="inline-flex items-center justify-center gap-2 w-full min-h-[46px] bg-surface text-accent hover:bg-background rounded-lg font-semibold text-sm transition-colors"
                   >
-                    <Lock className="w-4 h-4" />
                     <span>
-                      {language === "en"
-                        ? "Login to Admin Panel"
-                        : "एडमिन पैनल में लॉगिन करें"}
+                      {isHindi ? "प्रवेश की जानकारी लें" : "Enquire about admission"}
                     </span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <a
-                    href="tel:+919889897057"
-                    className="flex items-center justify-center gap-2 w-full py-2.5 border border-border hover:bg-neutral-light text-neutral-dark rounded-xl font-semibold text-xs transition-all"
+                  <button
+                    type="button"
+                    onClick={() => setIsFormOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] bg-transparent hover:bg-white/10 border border-white/35 text-white rounded-lg font-medium text-sm transition-colors cursor-pointer"
                   >
-                    <Phone className="w-3.5 h-3.5 text-primary" />
+                    <BookOpen className="w-4 h-4" />
+                    <span>{isHindi ? "प्रवेश फॉर्म देखें" : "View admission form"}</span>
+                  </button>
+                  <a
+                    href="/admissionForm.png"
+                    download="Nav_Jeevan_Public_School_Admission_Form.png"
+                    className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] bg-transparent hover:bg-white/10 border border-white/35 text-white rounded-lg font-medium text-sm transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
                     <span>
-                      {language === "en"
-                        ? "Call: +91 98898 97057"
-                        : "कॉल करें: +91 98898 97057"}
+                      {isHindi ? "ऑफलाइन फॉर्म डाउनलोड करें" : "Download offline form"}
                     </span>
                   </a>
                 </div>
               </div>
 
-              {/* Admissions card */}
-              <div className="relative bg-accent rounded-2xl p-5 text-white flex flex-col gap-3 overflow-hidden">
-                {/* Decorative elements */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-10 -mt-10 pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-20 h-20 bg-white/5 rounded-full -ml-6 -mb-6 pointer-events-none" />
-
-                <div className="relative flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
-                    <BookOpen className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-extrabold uppercase tracking-wide">
-                      {language === "en" ? "Admissions Open" : "प्रवेश खुले हैं"}
-                    </span>
-                    <span className="block text-[10px] text-white/50 font-medium">
-                      {language === "en" ? "Session 2026–27" : "सत्र 2026-27"}
-                    </span>
-                  </div>
+              {/* Staff portal panel */}
+              <div className="bg-surface border border-border rounded-xl p-6 flex flex-col gap-3.5">
+                <div className="flex items-center gap-2.5">
+                  <Lock className="w-4 h-4 text-primary shrink-0" />
+                  <h3 className="font-display text-base font-semibold text-foreground">
+                    {t.nav.staffPortal}
+                  </h3>
                 </div>
-                <p className="relative text-xs text-white/85 leading-relaxed">
-                  {language === "en"
-                    ? "Session 2026–27 enrollment open. Nursery to Class VIII. Apply now!"
-                    : "सत्र 2026-27 के लिए पंजीकरण खुला है। नर्सरी से कक्षा VIII। अभी आवेदन करें!"}
+                <p className="text-sm text-neutral-body leading-relaxed">
+                  {isHindi
+                    ? "सूचनाओं, शिक्षकों, गैलरी और विद्यालय के रिकॉर्ड का प्रबंधन करें।"
+                    : "Manage notices, faculty profiles, gallery uploads, and school records."}
                 </p>
-                <Link
-                  href="/admissions?tab=apply"
-                  className="relative flex items-center justify-center gap-1.5 w-full py-2.5 bg-white text-accent rounded-xl font-bold text-xs transition-all hover:bg-neutral-light hover:shadow-lg"
-                >
-                  <span>
-                    {language === "en"
-                      ? "Apply for Admission"
-                      : "प्रवेश के लिए आवेदन करें"}
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <button
-                  onClick={() => setIsFormOpen(true)}
-                  className="relative flex items-center justify-center gap-1.5 w-full py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl font-bold text-xs transition-all cursor-pointer"
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>
-                    {language === "en" ? "View Admission Form" : "प्रवेश फॉर्म देखें"}
-                  </span>
-                </button>
-                <a
-                  href="/admissionForm.png"
-                  download="Nav_Jeevan_Public_School_Admission_Form.png"
-                  className="relative flex items-center justify-center gap-1.5 w-full py-2.5 bg-white/20 hover:bg-white/30 border border-white/30 text-white rounded-xl font-bold text-xs transition-all cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>
-                    {language === "en" ? "Download Offline Form" : "ऑफलाइन फॉर्म डाउनलोड करें"}
-                  </span>
-                </a>
+                <div className="flex flex-col gap-2 pt-1">
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] bg-neutral-dark hover:bg-neutral-dark-hover text-white rounded-lg font-semibold text-sm transition-colors"
+                  >
+                    <Lock className="w-4 h-4" />
+                    <span>
+                      {isHindi ? "एडमिन पैनल में लॉगिन करें" : "Login to admin panel"}
+                    </span>
+                  </Link>
+                  <a
+                    href="tel:+919889897057"
+                    className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] border border-border hover:bg-neutral-light text-foreground rounded-lg font-medium text-sm transition-colors tabular-nums"
+                  >
+                    <Phone className="w-4 h-4 text-primary" />
+                    <span>+91 98898 97057</span>
+                  </a>
+                </div>
               </div>
-            </div>
+            </aside>
           </div>
         </div>
       </section>
 
-      {/* ─── About Section ────────────────────────────────────── */}
-      <section
-        className="py-12 sm:py-16 bg-white relative overflow-hidden"
-        id="about"
-      >
-        {/* Decorative background */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/3 rounded-full blur-3xl -mr-48 -mt-48 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-accent/3 rounded-full blur-3xl -ml-36 -mb-36 pointer-events-none" />
+      {selectedNotice && (
+        <NoticeDetailModal
+          isOpen={!!selectedNotice}
+          notice={selectedNotice}
+          onClose={() => setSelectedNotice(null)}
+          language={language}
+        />
+      )}
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section header */}
-          <div className="flex items-center gap-3 mb-10 text-left reveal-on-scroll reveal-fade-up">
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-black text-primary bg-primary-light px-3 py-1 rounded-full tracking-widest w-fit flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3" />
-                {language === "en" ? "About Us" : "हमारे बारे में"}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-neutral-dark tracking-tight">
-                {language === "en"
-                  ? "About Nav Jeevan Public School"
-                  : "नव जीवन पब्लिक स्कूल के बारे में"}
-              </h2>
-            </div>
-            <div className="h-[2px] flex-1 bg-linear-to-r from-border to-transparent rounded-full hidden sm:block" />
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-start text-left overflow-hidden">
-            {/* Image side */}
-            <div className="relative reveal-on-scroll reveal-fade-right">
-              <div className="relative rounded-2xl overflow-hidden shadow-xl aspect-4/3 group">
-                <Image
-                  src="/img-2.jpg"
-                  alt="Students learning at Nav Jeevan Public School"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                />
-                <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-neutral-dark/80 to-transparent px-5 py-5">
-                  <p className="text-white text-xs font-bold">
-                    {language === "en"
-                      ? "Nav Jeevan Public School — Smart Classroom"
-                      : "नव जीवन पब्लिक स्कूल - स्मार्ट क्लासरूम"}
-                  </p>
-                  <p className="text-white/70 text-[10px]">
-                    {language === "en"
-                      ? "Khabharabhar, Kaptanganj, Kushinagar"
-                      : "खबरभार, कप्तानगंज, कुशीनगर"}
-                  </p>
+      {/* ─── About Story ──────────────────────────────────────────── */}
+      <section className="py-16 sm:py-20 bg-surface border-y border-border" id="about">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center text-left">
+            {/* Editorial photo */}
+            <div className="lg:col-span-6 min-w-0">
+              <figure>
+                <div className="relative rounded-xl overflow-hidden aspect-4/3 bg-neutral-light border border-border">
+                  <Image
+                    src="/img-2.jpg"
+                    alt="Students learning at Nav Jeevan Public School"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
                 </div>
-              </div>
-
-              {/* Years badge */}
-              <div className="absolute -top-3 -right-3 bg-linear-to-br from-primary to-[#B8521A] text-white rounded-2xl px-4 py-3 shadow-xl text-center animate-float-slow">
-                <span className="block text-2xl font-black leading-none">
-                  15+
-                </span>
-                <span className="block text-[10px] font-bold uppercase tracking-wide mt-0.5">
-                  {language === "en"
-                    ? "Years of\nExcellence"
-                    : "उत्कृष्टता के\nवर्ष"}
-                </span>
-              </div>
-
-              {/* Decorative dots */}
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 dot-pattern opacity-30 pointer-events-none hidden lg:block" />
+                <figcaption className="mt-3 text-sm text-neutral-muted">
+                  {isHindi
+                    ? "नव जीवन पब्लिक स्कूल, खभराभार — कक्षा का वातावरण"
+                    : "Nav Jeevan Public School, Khabharabhar — classroom learning"}
+                </figcaption>
+              </figure>
             </div>
 
-            {/* Text side */}
-            <div className="flex flex-col gap-6 reveal-on-scroll reveal-fade-left">
-              <p className="text-sm sm:text-base text-neutral-body leading-relaxed">
-                {language === "en"
-                  ? "Established in 2011 with a vision to revolutionize primary and secondary education in rural Uttar Pradesh, Nav Jeevan Public School is affiliated with UP curriculum standards. We combine rigorous academics with digital computer exposure, cultural celebrations, and physical drills to construct all-round capabilities in our students."
-                  : "ग्रामीण उत्तर प्रदेश में प्राथमिक और माध्यमिक शिक्षा में क्रांति लाने के दृष्टिकोण से 2011 में स्थापित, नव जीवन पब्लिक स्कूल सीबीएसई पाठ्यक्रम मानकों से संबद्ध है। हम अपने छात्रों में सर्वांगीण क्षमताओं के निर्माण के लिए कठोर शिक्षा के साथ डिजिटल कंप्यूटर एक्सपोज़र, सांस्कृतिक उत्सवों और शारीरिक अभ्यासों का संयोजन करते हैं।"}
-              </p>
-
-              <div className="flex flex-col gap-3">
-                {/* Vision */}
-                <div className="flex gap-3.5 items-start p-4 bg-primary-light border border-primary/15 rounded-2xl reveal-on-scroll reveal-fade-up delay-100 icon-hover-bounce hover:border-primary/30 hover:shadow-sm transition-all">
-                  <div className="w-10 h-10 rounded-xl bg-linear-to-br from-primary to-[#B8521A] flex items-center justify-center shrink-0 shadow-sm">
-                    <Target className="w-5 h-5 text-white icon-target" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-extrabold text-neutral-dark mb-1">
-                      {language === "en" ? "Our Vision" : "हमारा दृष्टिकोण"}
-                    </h3>
-                    <p className="text-xs text-neutral-body leading-relaxed">
-                      {language === "en"
-                        ? "Every child growing to be educated, committed and empowered global persons."
-                        : "हर बच्चा शिक्षित, प्रतिबद्ध और सशक्त वैश्विक व्यक्ति बनने की ओर अग्रसर हो।"}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Mission */}
-                <div className="flex gap-3.5 items-start p-4 bg-accent-light border border-accent/15 rounded-2xl reveal-on-scroll reveal-fade-up delay-200 icon-hover-bounce hover:border-accent/30 hover:shadow-sm transition-all">
-                  <div className="w-10 h-10 rounded-xl bg-linear-to-br from-accent to-[#155838] flex items-center justify-center shrink-0 shadow-sm">
-                    <Compass className="w-5 h-5 text-white icon-target" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-extrabold text-neutral-dark mb-1">
-                      {language === "en" ? "Our Mission" : "हमारा लक्ष्य"}
-                    </h3>
-                    <p className="text-xs text-neutral-body leading-relaxed">
-                      {language === "en"
-                        ? "To accompany every child and facilitate integrated development, joyful learning and empowerment with character and competence."
-                        : "प्रत्येक बच्चे का मार्गदर्शन करना और उनके चरित्र व क्षमता के साथ उनका एकीकृत विकास, आनंदमयी शिक्षा और सशक्तिकरण सुनिश्चित करना।"}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Strategy */}
-                <div className="flex gap-3.5 items-start p-4 bg-amber-50 border border-amber-200/50 rounded-2xl reveal-on-scroll reveal-fade-up delay-300 icon-hover-bounce hover:border-amber-300 hover:shadow-sm transition-all">
-                  <div className="w-10 h-10 rounded-xl bg-linear-to-br from-amber-500 to-amber-600 flex items-center justify-center shrink-0 shadow-sm">
-                    <Lightbulb className="w-5 h-5 text-white icon-target" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-extrabold text-neutral-dark mb-1">
-                      {language === "en" ? "Our Strategy" : "हमारी कार्यनीति"}
-                    </h3>
-                    <p className="text-xs text-neutral-body leading-relaxed">
-                      {language === "en"
-                        ? "A process of joyful learning coupled with constant accompaniment, whole person paradigm and child centered education."
-                        : "निरंतर मार्गदर्शन, समग्र व्यक्तित्व प्रतिमान और बाल केंद्रित शिक्षा के साथ आनंदमयी शिक्षा की प्रक्रिया।"}
-                    </p>
-                  </div>
-                </div>
+            {/* Editorial narrative + pillars */}
+            <div className="lg:col-span-6 flex flex-col gap-6 min-w-0">
+              <div>
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground tracking-[-0.02em] leading-[1.15]">
+                  {isHindi
+                    ? "2011 से ग्रामीण कुशीनगर में गुणवत्तापूर्ण शिक्षा"
+                    : "Building strong foundations in rural Kushinagar since 2011"}
+                </h2>
+                <p className="mt-4 text-base text-neutral-body leading-relaxed max-w-[62ch]">
+                  {isHindi
+                    ? "ग्रामीण उत्तर प्रदेश में प्राथमिक और उच्च प्राथमिक शिक्षा को सुलभ बनाने के उद्देश्य से 2011 में स्थापित, नव जीवन पब्लिक स्कूल उत्तर प्रदेश पाठ्यक्रम मानकों के अनुरूप संचालित है। हम पढ़ाई के साथ कंप्यूटर शिक्षा, सांस्कृतिक कार्यक्रमों और खेलकूद को समान महत्व देते हैं।"
+                    : "Founded in 2011 to bring dependable primary and middle-school education to rural Uttar Pradesh, Nav Jeevan Public School follows UP curriculum standards. Alongside core academics, students learn digital literacy, cultural expression, and discipline through daily sports and assembly."}
+                </p>
               </div>
+
+              <dl className="divide-y divide-border border-y border-border">
+                <div className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                  <dt className="sm:col-span-4 font-display text-base font-semibold text-foreground">
+                    {isHindi ? "हमारा दृष्टिकोण" : "Our vision"}
+                  </dt>
+                  <dd className="sm:col-span-8 text-sm sm:text-[15px] text-neutral-body leading-relaxed">
+                    {isHindi
+                      ? "हर बच्चा शिक्षित, प्रतिबद्ध और आत्मनिर्भर नागरिक बने।"
+                      : "Every child growing into an educated, committed, and confident citizen."}
+                  </dd>
+                </div>
+                <div className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                  <dt className="sm:col-span-4 font-display text-base font-semibold text-foreground">
+                    {isHindi ? "हमारा लक्ष्य" : "Our mission"}
+                  </dt>
+                  <dd className="sm:col-span-8 text-sm sm:text-[15px] text-neutral-body leading-relaxed">
+                    {isHindi
+                      ? "प्रत्येक बच्चे के चरित्र और योग्यता के समग्र विकास के लिए आनंदमयी शिक्षा प्रदान करना।"
+                      : "Integrated development and joyful learning grounded in character and competence."}
+                  </dd>
+                </div>
+                <div className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                  <dt className="sm:col-span-4 font-display text-base font-semibold text-foreground">
+                    {isHindi ? "हमारी कार्यनीति" : "Our approach"}
+                  </dt>
+                  <dd className="sm:col-span-8 text-sm sm:text-[15px] text-neutral-body leading-relaxed">
+                    {isHindi
+                      ? "निरंतर मार्गदर्शन और बाल-केंद्रित शिक्षण के साथ द्विभाषी पढ़ाई।"
+                      : "Child-centered bilingual instruction with steady mentorship from Nursery to Class VIII."}
+                  </dd>
+                </div>
+              </dl>
 
               <Link
                 href="/about"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary-light hover:bg-primary/20 text-primary font-bold text-sm rounded-xl transition-all self-start hover:shadow-sm group"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline self-start"
               >
-                <span>
-                  {language === "en"
-                    ? "Read Our Full Story"
-                    : "हमारी पूरी कहानी पढ़ें"}
-                </span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <span>{isHindi ? "हमारी पूरी कहानी पढ़ें" : "Read our full story"}</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── Gradient divider ─────────────────────────────────── */}
-      <div className="section-gradient-divider" />
-
-      {/* ─── Management Section ───────────────────────────────── */}
-      <section className="py-12 sm:py-14 bg-neutral-light relative overflow-hidden">
-        {/* Decorative elements */}
-        <div className="absolute top-0 left-0 w-64 h-64 bg-accent/3 rounded-full blur-3xl -ml-32 -mt-32 pointer-events-none" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 mb-8 text-left reveal-on-scroll reveal-fade-up">
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-black text-accent bg-accent-light px-3 py-1 rounded-full tracking-widest w-fit">
-                {language === "en" ? "Leadership" : "नेतृत्व"}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-neutral-dark tracking-tight">
-                {language === "en" ? "Our Management" : "हमारा प्रबंधन"}
+      {/* ─── Leadership ───────────────────────────────────────────── */}
+      <section className="py-16 sm:py-20 bg-background">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-5 mb-10 border-b border-border text-left">
+            <div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.02em]">
+                {isHindi ? "हमारा प्रबंधन" : "School leadership"}
               </h2>
+              <p className="text-sm sm:text-base text-neutral-body mt-1">
+                {isHindi
+                  ? "प्रत्येक संदेश पढ़ने के लिए किसी भी नाम पर क्लिक करें।"
+                  : "Read a message from our Manager, Principal, and Managing Director."}
+              </p>
             </div>
-            <div className="h-[2px] flex-1 bg-linear-to-r from-border to-transparent rounded-full hidden sm:block" />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
-            {managementMembers.map((member, i) => {
-              const delays = ["", "delay-100", "delay-200", "delay-300"];
-              const isMd = i === 2;
-              return (
-                <Link
-                  key={i}
-                  href={
-                    i === 0
-                      ? "/about/message-manager"
-                      : i === 1
-                      ? "/about/message-principal"
-                      : "/about/message-director"
-                  }
-                  className={`flex flex-col w-full sm:h-[380px] rounded-3xl border transition-all duration-500 ease-out group reveal-on-scroll reveal-fade-up ${delays[i]} card-accent-bottom ${isMd
-                      ? "bg-white border-2 border-primary/25 shadow-md hover:border-primary/55 hover:-translate-y-2"
-                      : "bg-white border border-border shadow-xs hover:border-primary/20 hover:shadow-md hover:-translate-y-2"
-                    }`}
-                >
-                  <div className="relative w-full aspect-4/3 sm:aspect-auto sm:h-[240px] overflow-hidden shrink-0 bg-neutral-light/5 rounded-t-3xl">
-                    <Image
-                      src={member.photo}
-                      alt={`Photo of ${member.name[language]}`}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                      style={{ objectPosition: member.imgPosition }}
-                      sizes="(max-width: 640px) 100vw, 25vw"
-                      priority={i === 0}
-                      loading={i === 0 ? "eager" : "lazy"}
-                    />
-                    {/* Gradient overlay on hover */}
-                    <div className="absolute inset-0 bg-linear-to-t from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  </div>
-
-                  <div className="flex-1 p-5 flex flex-col justify-center items-center text-center gap-2 w-full bg-white rounded-b-3xl">
-                    <h3 className="text-sm sm:text-base font-extrabold text-neutral-dark tracking-tight leading-snug transition-colors duration-300 group-hover:text-primary">
-                      {member.name[language]}
-                    </h3>
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-wider px-3.5 py-0.5 rounded-md leading-none transition-all duration-300 border ${isMd
-                          ? "bg-primary/10 text-primary border-primary/20 group-hover:bg-primary group-hover:text-white group-hover:border-transparent"
-                          : "bg-neutral-light text-neutral-body border-border group-hover:bg-primary group-hover:text-white group-hover:border-transparent"
-                        }`}
-                    >
-                      {member.role[language]}
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="mt-8 flex justify-center">
             <Link
               href="/faculty"
-              className="flex items-center gap-2 px-6 py-3 border border-primary text-primary hover:bg-primary hover:text-white rounded-xl font-extrabold text-sm shadow-2xs hover:shadow-lg hover:scale-103 transition-all duration-300 ease-out cursor-pointer group"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline whitespace-nowrap"
             >
-              <Users className="w-4 h-4 group-hover:scale-110 transition-transform" />
-              <span>
-                {language === "en"
-                  ? "Meet Our Faculty"
-                  : "हमारे शिक्षकों से मिलें"}
-              </span>
+              <Users className="w-4 h-4" />
+              <span>{isHindi ? "हमारे शिक्षकों से मिलें" : "Meet our faculty"}</span>
             </Link>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 lg:gap-8">
+            {managementMembers.map((member, i) => (
+              <Link
+                key={member.href}
+                href={member.href}
+                className="group flex flex-col text-left rounded-xl bg-surface border border-border overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-card-lg"
+              >
+                <div className="relative w-full aspect-4/5 overflow-hidden bg-neutral-light">
+                  <Image
+                    src={member.photo}
+                    alt={`Photo of ${member.name[language]}`}
+                    fill
+                    className="object-cover"
+                    style={{ objectPosition: member.imgPosition }}
+                    sizes="(max-width: 640px) 100vw, 33vw"
+                    priority={i === 0}
+                  />
+                </div>
+                <div className="p-5 flex flex-col gap-1">
+                  <h3 className="font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors leading-snug">
+                    {member.name[language]}
+                  </h3>
+                  <p className="text-sm text-neutral-muted">
+                    {member.role[language]}
+                  </p>
+                  <span className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                    <span>{isHindi ? "संदेश पढ़ें" : "Read message"}</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ─── Why Choose Section ───────────────────────────────── */}
-      <section className="py-12 bg-white relative overflow-hidden text-left">
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary/3 rounded-full blur-3xl -mr-40 -mb-40 pointer-events-none" />
+      {/* ─── Why Choose Nav Jeevan (clean typographic columns) ───── */}
+      <section className="py-16 sm:py-20 bg-surface border-y border-border text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.02em]">
+              {isHindi
+                ? "अभिभावक नव जीवन को क्यों चुनते हैं"
+                : "Why families choose Nav Jeevan"}
+            </h2>
+          </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 mb-8 reveal-on-scroll reveal-fade-up">
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-black text-primary bg-primary-light px-3 py-1 rounded-full tracking-widest w-fit">
-                {language === "en" ? "Why Us" : "हमें क्यों चुनें"}
-              </span>
-              <h2 className="text-xl font-black text-neutral-dark">
-                {language === "en"
-                  ? "Why Choose Nav Jeevan?"
-                  : "नव जीवन को क्यों चुनें?"}
-              </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 md:divide-x divide-border">
+            <div className="pt-1 md:pr-8 border-t md:border-t-0 border-border">
+              <h3 className="font-display text-xl font-semibold text-foreground">
+                {isHindi ? "किफायती गुणवत्ता" : "Affordable quality"}
+              </h3>
+              <p className="text-base text-neutral-body leading-relaxed mt-2.5">
+                {isHindi
+                  ? "कुशीनगर के हर बच्चे के लिए न्यूनतम शुल्क के साथ उत्तर प्रदेश पाठ्यक्रम आधारित शिक्षा।"
+                  : "UP-pattern learning with modest fees designed so families in Kaptanganj can plan with confidence."}
+              </p>
+            </div>
+            <div className="pt-6 md:pt-1 md:px-8 border-t md:border-t-0 border-border">
+              <h3 className="font-display text-xl font-semibold text-foreground">
+                {isHindi ? "द्विभाषी शिक्षा" : "Bilingual instruction"}
+              </h3>
+              <p className="text-base text-neutral-body leading-relaxed mt-2.5">
+                {isHindi
+                  ? "हिंदी और अंग्रेज़ी दोनों माध्यम में पढ़ाई ताकि भाषा के कारण कोई बच्चा पीछे न रहे।"
+                  : "Classes in both Hindi and English so every student builds fluency without falling behind."}
+              </p>
+            </div>
+            <div className="pt-6 md:pt-1 md:pl-8 border-t md:border-t-0 border-border">
+              <h3 className="font-display text-xl font-semibold text-foreground">
+                {isHindi ? "स्मार्ट और आधुनिक" : "Practical computer skills"}
+              </h3>
+              <p className="text-base text-neutral-body leading-relaxed mt-2.5">
+                {isHindi
+                  ? "स्मार्ट कक्षाएं, कंप्यूटर लैब और शुरुआती कक्षाओं से ही डिजिटल साक्षरता पर ध्यान।"
+                  : "Smart classrooms and a dedicated computer lab introducing digital literacy from early grades."}
+              </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            {[
-              {
-                icon: Award,
-                gradient: "from-primary to-[#B8521A]",
-                bgLight: "bg-primary-light",
-                borderColor: "border-primary/10 hover:border-primary/25",
-                title:
-                  language === "en" ? "Affordable Quality" : "किफायती गुणवत्ता",
-                desc:
-                  language === "en"
-                    ? "UP-pattern learning with minimal fees for every child in Kushinagar."
-                    : "कुशीनगर में प्रत्येक बच्चे के लिए न्यूनतम शुल्क के साथ सीबीएसई-पैटर्न शिक्षा.",
-              },
-              {
-                icon: HeartHandshake,
-                gradient: "from-accent to-[#155838]",
-                bgLight: "bg-accent-light",
-                borderColor: "border-accent/10 hover:border-accent/25",
-                title:
-                  language === "en" ? "Bilingual Learning" : "द्विभाषी शिक्षा",
-                desc:
-                  language === "en"
-                    ? "Classes in both Hindi & English — no child is left behind due to language."
-                    : "हिन्दी और अंग्रेजी दोनों में कक्षाएं - भाषा के कारण कोई भी बच्चा पीछे न रहे.",
-              },
-              {
-                icon: ShieldCheck,
-                gradient: "from-amber-500 to-amber-600",
-                bgLight: "bg-amber-50",
-                borderColor: "border-amber-200/50 hover:border-amber-300",
-                title:
-                  language === "en" ? "Smart & Modern" : "स्मार्ट और आधुनिक",
-                desc:
-                  language === "en"
-                    ? "Smart classrooms, computer lab, and dedicated IT literacy from early grades."
-                    : "स्मार्ट कक्षाएं, कंप्यूटर लैब और शुरुआती कक्षाओं से समर्पित आईटी साक्षरता.",
-              },
-            ].map((p, i) => {
-              const Icon = p.icon;
-              const delays = ["", "delay-100", "delay-200"];
-              return (
-                <div
-                  key={i}
-                  className={`flex gap-4 items-start p-5 ${p.bgLight} border ${p.borderColor} rounded-2xl reveal-on-scroll reveal-fade-up ${delays[i]} icon-hover-bounce hover:shadow-md transition-all card-accent-bottom`}
-                >
-                  <div
-                    className={`w-11 h-11 rounded-xl bg-linear-to-br ${p.gradient} flex items-center justify-center shrink-0 shadow-sm`}
-                  >
-                    <Icon className="w-5 h-5 text-white icon-target" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-extrabold text-neutral-dark">
-                      {p.title}
-                    </h3>
-                    <p className="text-xs text-neutral-body leading-relaxed mt-1">
-                      {p.desc}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </section>
 
-      {/* ─── Gallery Preview ──────────────────────────────────── */}
+      {/* ─── Campus Life Gallery Preview ──────────────────────────── */}
       {loading ? (
-        <div className="py-10 text-center text-xs text-neutral-body italic">
-          {language === "en"
-            ? "Loading campus life gallery..."
-            : "गैलरी लोड हो रही है..."}
-        </div>
+        <section className="py-14 bg-background">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-sm text-neutral-muted">
+            {isHindi ? "गैलरी लोड हो रही है..." : "Loading campus life gallery..."}
+          </div>
+        </section>
       ) : previewGallery.length > 0 ? (
-        <section className="py-12 bg-neutral-light text-left relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-accent/3 rounded-full blur-3xl -ml-32 -mt-32 pointer-events-none" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-6 reveal-on-scroll reveal-fade-up">
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] uppercase font-black text-accent bg-accent-light px-3 py-1 rounded-full tracking-widest w-fit">
-                    {language === "en" ? "Campus Life" : "कैंपस जीवन"}
-                  </span>
-                  <h2 className="text-xl font-black text-neutral-dark">
-                    {language === "en"
-                      ? "Life at Nav Jeevan"
-                      : "नव जीवन में जीवन के रंग"}
-                  </h2>
-                </div>
+        <section className="py-16 sm:py-20 bg-background text-left">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4 pb-5 mb-8 border-b border-border">
+              <div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.02em]">
+                  {isHindi ? "नव जीवन में परिसर जीवन" : "Life at Nav Jeevan"}
+                </h2>
+                <p className="text-sm sm:text-base text-neutral-body mt-1">
+                  {isHindi
+                    ? "कार्यक्रमों, खेलकूद और दैनिक गतिविधियों की झलकियाँ।"
+                    : "Highlights from school functions, sports day, and classroom activities."}
+                </p>
               </div>
               <Link
                 href="/gallery"
-                className="flex items-center gap-1 text-xs font-bold text-primary hover:underline shrink-0 bg-primary-light px-3 py-1.5 rounded-lg"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline whitespace-nowrap"
               >
-                <span>{language === "en" ? "View All" : "सभी देखें"}</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <span>{isHindi ? "पूरी गैलरी देखें" : "View full gallery"}</span>
+                <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
             <GalleryGrid items={previewGallery} limit={4} />
@@ -780,62 +578,50 @@ export default function Home() {
 
       <CTASection />
 
-      {/* ─── Contact Section ──────────────────────────────────── */}
-      <section className="py-12 bg-white text-left relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/3 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 mb-6 reveal-on-scroll reveal-fade-up">
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase font-black text-primary bg-primary-light px-3 py-1 rounded-full tracking-widest w-fit">
-                {language === "en" ? "Contact" : "संपर्क"}
-              </span>
-              <h2 className="text-xl font-black text-neutral-dark">
-                {language === "en" ? "Get in Touch" : "संपर्क में रहें"}
+      {/* ─── Contact Strip ────────────────────────────────────────── */}
+      <section className="py-14 sm:py-16 bg-background text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.02em]">
+                {isHindi ? "संपर्क में रहें" : "Get in touch"}
               </h2>
+              <p className="text-base text-neutral-body mt-1">
+                {isHindi
+                  ? "प्रवेश, समय या किसी भी जानकारी के लिए कार्यालय से संपर्क करें।"
+                  : "Call our office or send an inquiry regarding admissions and school timings."}
+              </p>
             </div>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4 max-w-lg">
-            <a
-              href="tel:+919889897057"
-              className="flex items-center gap-3 flex-1 p-4 border border-border rounded-2xl hover:border-primary/30 hover:bg-primary-light/50 transition-all reveal-on-scroll reveal-fade-right delay-100 card-accent-bottom group"
-            >
-              <div className="p-2.5 bg-linear-to-br from-primary-light to-primary/15 rounded-xl text-primary shrink-0 group-hover:shadow-sm transition-shadow">
-                <Phone className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="block text-[10px] font-bold text-neutral-body uppercase tracking-wider">
-                  {language === "en" ? "Call Office" : "कार्यालय में कॉल करें"}
-                </span>
-                <span className="block text-sm font-black text-neutral-dark">
-                  +91 98898 97057
-                </span>
-              </div>
-            </a>
-            <Link
-              href="/contact"
-              className="flex items-center gap-3 flex-1 p-4 border border-primary/20 bg-primary-light rounded-2xl hover:bg-primary/15 transition-all reveal-on-scroll reveal-fade-left delay-200 card-accent-bottom group"
-            >
-              <div className="p-2.5 bg-primary/15 rounded-xl text-primary shrink-0 group-hover:shadow-sm transition-shadow">
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
-              </div>
-              <div>
-                <span className="block text-[10px] font-bold text-neutral-body uppercase tracking-wider">
-                  {language === "en" ? "Online" : "ऑनलाइन"}
-                </span>
-                <span className="block text-sm font-black text-primary">
-                  {language === "en" ? "Send an Inquiry" : "पूछताछ भेजें"}
-                </span>
-              </div>
-            </Link>
+
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <a
+                href="tel:+919889897057"
+                className="inline-flex items-center justify-center gap-2.5 px-5 min-h-[48px] bg-surface border border-border hover:border-border-strong rounded-lg text-foreground font-semibold text-sm transition-colors tabular-nums"
+              >
+                <Phone className="w-4 h-4 text-primary" />
+                <span>+91 98898 97057</span>
+              </a>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center gap-2 px-5 min-h-[48px] bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-sm transition-colors"
+              >
+                <span>{isHindi ? "पूछताछ भेजें" : "Contact page"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
+
       <ImageModal
         isOpen={isFormOpen}
         imageUrl="/admissionForm.png"
-        category={language === "en" ? "Admission Form" : "प्रवेश फॉर्म"}
-        title={language === "en" ? "Nav Jeevan Public School Admission Form" : "नव जीवन पब्लिक स्कूल प्रवेश फॉर्म"}
+        category={isHindi ? "प्रवेश फॉर्म" : "Admission Form"}
+        title={
+          isHindi
+            ? "नव जीवन पब्लिक स्कूल प्रवेश फॉर्म"
+            : "Nav Jeevan Public School Admission Form"
+        }
         onClose={() => setIsFormOpen(false)}
       />
     </div>

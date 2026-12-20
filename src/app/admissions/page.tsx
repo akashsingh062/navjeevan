@@ -134,39 +134,21 @@ export default function Admissions() {
   ];
 
   return (
-    <div className="py-0 bg-white flex-1 animate-fade-in-up">
+    <div className="bg-background flex-1">
 
       {/* ──────────── HERO BANNER ──────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#1A1A2E] via-[#2a1e3a] to-[#0F172A] text-white py-10 sm:py-16 md:py-24 animate-gradient-shift" style={{ backgroundSize: "200% 200%" }}>
-        {/* Decorative elements */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[120px] -mr-32 -mt-32 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-accent/15 rounded-full blur-[100px] -ml-20 -mb-20 pointer-events-none" />
-
-        {/* Floating icons */}
-        <div className="absolute top-12 right-[12%] opacity-10 animate-float-slow pointer-events-none hidden md:block">
-          <GraduationCap className="w-14 h-14" />
-        </div>
-        <div className="absolute bottom-12 right-[22%] opacity-10 animate-float pointer-events-none hidden md:block">
-          <BookOpen className="w-10 h-10" />
-        </div>
-
-        {/* Dot pattern */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="on-dark bg-neutral-dark text-on-dark py-12 sm:py-16 lg:py-18 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl text-left">
-            <span className="inline-flex items-center gap-2 text-[9px] sm:text-[10px] uppercase font-black text-white/90 bg-white/10 border border-white/15 px-3 sm:px-4 py-1.5 rounded-full tracking-widest mb-3 sm:mb-5 select-none backdrop-blur-sm">
-              <Star className="w-3 h-3 text-accent" />
+            <p className="text-sm font-medium text-primary-on-dark mb-2">
               {language === "en"
-                ? "Admission Session 2026 - 2027 is open"
-                : "प्रवेश सत्र 2026 - 2027 खुला है"}
-            </span>
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] font-black tracking-tight leading-[1.1] mb-3 sm:mb-5">
-              <span className="bg-gradient-to-r from-white via-white to-white/70 bg-clip-text text-transparent">
-                {t.admissions.bannerTitle}
-              </span>
+                ? "Session 2026–27 admissions open"
+                : "प्रवेश सत्र 2026–27 खुला है"}
+            </p>
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] leading-[1.1] mb-3 sm:mb-4 text-on-dark">
+              {t.admissions.bannerTitle}
             </h1>
-            <p className="hidden sm:block text-sm sm:text-base text-white/60 leading-relaxed font-medium max-w-2xl">
+            <p className="text-sm sm:text-base text-on-dark-subtle leading-relaxed max-w-[62ch]">
               {t.admissions.bannerDesc}
             </p>
           </div>

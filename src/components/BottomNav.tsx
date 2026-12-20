@@ -21,11 +21,11 @@ export default function BottomNav() {
   const t = translations[language];
   const { hasNew: hasNewNotice } = useHasNewNotices();
 
-  if (pathname.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border shadow-[0_-4px_24px_rgba(0,0,0,0.08)] lg:hidden"
+      className="fixed bottom-0 left-0 right-0 z-50 bg-surface/98 backdrop-blur-md border-t border-border lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Mobile Bottom Navigation"
     >
@@ -44,19 +44,18 @@ export default function BottomNav() {
             <Link
               key={href}
               href={href}
-              className={`flex flex-col items-center justify-center flex-1 gap-0.5 min-h-0 min-w-0 text-center transition-all relative ${
-                isActive ? "text-primary" : "text-neutral-body"
+              className={`flex flex-col items-center justify-center flex-1 gap-1 min-w-0 text-center transition-colors relative ${
+                isActive ? "text-primary" : "text-neutral-muted hover:text-foreground"
               }`}
               aria-label={label}
               aria-current={isActive ? "page" : undefined}
             >
-
               {isActive && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-primary rounded-full" />
+                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-0.5 bg-primary rounded-full" />
               )}
-              <span className={`relative transition-transform ${isActive ? "scale-110" : "scale-100"}`}>
+              <span className="relative">
                 <Icon
-                  className={`w-5 h-5 transition-all ${isActive ? "stroke-[2.5px]" : "stroke-[1.75px]"}`}
+                  className={`w-5 h-5 ${isActive ? "stroke-[2.25px]" : "stroke-[1.75px]"}`}
                   aria-hidden="true"
                 />
                 {labelKey === "notices" && hasNewNotice && (
@@ -64,8 +63,8 @@ export default function BottomNav() {
                 )}
               </span>
               <span
-                className={`text-[10px] font-bold leading-none truncate w-full text-center transition-all ${
-                  isActive ? "text-primary font-extrabold" : "text-neutral-body"
+                className={`text-[11px] leading-none truncate max-w-full px-1 ${
+                  isActive ? "font-semibold text-primary" : "font-medium"
                 }`}
               >
                 {label}

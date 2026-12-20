@@ -8,14 +8,15 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export default function GalleryPage() {
   const { language } = useLanguage();
+  const isHindi = language === "hi";
   const [images, setImages] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = language === "en"
-      ? "Photo Gallery | Nav Jeevan Public School"
-      : "फोटो गैलरी | नव जीवन पब्लिक स्कूल";
-  }, [language]);
+    document.title = isHindi
+      ? "फोटो गैलरी | नव जीवन पब्लिक स्कूल"
+      : "Photo Gallery | Nav Jeevan Public School";
+  }, [isHindi]);
 
   useEffect(() => {
     fetch("/api/gallery")
@@ -33,39 +34,39 @@ export default function GalleryPage() {
   }, []);
 
   return (
-    <div className="py-12 bg-white flex-1 animate-fade-in-up">
+    <div className="py-12 sm:py-16 bg-background flex-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-14 text-left">
-          <span className="text-[10px] uppercase font-black text-accent bg-accent/15 px-3 py-1 rounded-full tracking-wider inline-block mb-3">
-            {language === "en" ? "Life & Events" : "जीवन और कार्यक्रम"}
-          </span>
+        <div className="mb-10 pb-6 border-b border-border text-left">
           <SectionHeading
             as="h1"
-            title={language === "en" ? "School Photo Gallery" : "स्कूल फोटो गैलरी"}
-            subtitle={language === "en"
-              ? "Glimpses of active student life, regional cultural festivals, competitive sports days, and computer lab practicals."
-              : "सक्रिय छात्र जीवन, क्षेत्रीय सांस्कृतिक उत्सवों, खेलकूद प्रतियोगिताओं और कंप्यूटर लैब के व्यावहारिक सत्रों की झलकियाँ।"}
+            title={isHindi ? "स्कूल फोटो गैलरी" : "School photo gallery"}
+            subtitle={
+              isHindi
+                ? "छात्र जीवन, सांस्कृतिक कार्यक्रमों, खेलकूद और कंप्यूटर लैब की झलकियाँ।"
+                : "Photographs from campus events, cultural programs, sports days, and classroom activities."
+            }
           />
         </div>
 
         {loading ? (
-          <div className="text-center py-16">
-            <p className="text-sm font-semibold text-neutral-body animate-pulse">
-              {language === "en" ? "Loading gallery..." : "गैलरी लोड हो रही है..."}
-            </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="aspect-4/5 rounded-xl bg-neutral-light border border-border animate-pulse"
+              />
+            ))}
           </div>
         ) : images.length === 0 ? (
-          <div className="text-center py-16 bg-neutral-light border border-gray-200 rounded-3xl p-6">
-            <p className="text-sm font-semibold text-neutral-body">
-              {language === "en"
-                ? "No photos uploaded yet. Check back soon!"
-                : "अभी तक कोई फोटो अपलोड नहीं की गई है। कृपया बाद में देखें!"}
+          <div className="text-center py-16 bg-surface border border-border rounded-xl p-6">
+            <p className="text-sm text-neutral-body">
+              {isHindi
+                ? "अभी तक कोई फोटो अपलोड नहीं की गई है। कृपया बाद में देखें!"
+                : "No photos have been uploaded yet. Please check back soon."}
             </p>
           </div>
         ) : (
-          <div className="mt-8">
-            <GalleryGrid items={images} />
-          </div>
+          <GalleryGrid items={images} />
         )}
       </div>
     </div>

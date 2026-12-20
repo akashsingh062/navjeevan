@@ -6,20 +6,35 @@ interface SectionHeadingProps {
   as?: "h1" | "h2";
 }
 
-export default function SectionHeading({ title, subtitle, centered = false, accent, as = "h2" }: SectionHeadingProps) {
+export default function SectionHeading({
+  title,
+  subtitle,
+  centered = false,
+  accent,
+  as = "h2",
+}: SectionHeadingProps) {
   const HeadingTag = as;
+  const headingSize =
+    as === "h1"
+      ? "text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.12] tracking-[-0.025em]"
+      : "text-2xl sm:text-3xl font-bold leading-[1.18] tracking-[-0.02em]";
+
   return (
-    <div className={`flex flex-col gap-2 ${centered ? "items-center text-center" : "items-start text-left"}`}>
+    <div
+      className={`flex flex-col gap-3 ${
+        centered ? "items-center text-center" : "items-start text-left"
+      }`}
+    >
       {accent && (
-        <span className="text-[10px] uppercase font-black text-primary bg-primary-light px-3 py-1 rounded-full tracking-widest">
+        <p className="text-sm font-medium text-primary leading-snug">
           {accent}
-        </span>
+        </p>
       )}
-      <HeadingTag className="text-xl sm:text-2xl font-black text-neutral-dark leading-tight tracking-tight">
+      <HeadingTag className={`${headingSize} text-foreground font-display`}>
         {title}
       </HeadingTag>
       {subtitle && (
-        <p className="text-sm text-neutral-body leading-relaxed max-w-2xl font-medium">
+        <p className="text-base text-neutral-body leading-relaxed max-w-[65ch]">
           {subtitle}
         </p>
       )}

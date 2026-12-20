@@ -29,17 +29,14 @@ export default function About() {
   const { language } = useLanguage();
 
   return (
-    <div className="py-12 bg-white flex-1 animate-fade-in-up">
+    <div className="py-12 sm:py-16 bg-background flex-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div className="mb-14 text-left">
-          <span className="text-[10px] uppercase font-black text-accent bg-accent/15 px-3 py-1 rounded-full tracking-wider inline-block mb-3">
-            {language === "en" ? "Since 2011" : "2011 से स्थापित"}
-          </span>
+        <div className="mb-12 pb-6 border-b border-border text-left">
           <SectionHeading
             as="h1"
             title={language === "en" ? "About Nav Jeevan Public School" : "नव जीवन पब्लिक स्कूल के बारे में"}
-            subtitle={language === "en" ? "The story of our dedication, academic excellence, and community building in rural Kushinagar." : "ग्रामीण कुशीनगर में हमारे समर्पण, शैक्षणिक उत्कृष्टता और सामुदायिक निर्माण की कहानी।"}
+            subtitle={language === "en" ? "Founded in 2011 — our dedication, academics, and community building in rural Kushinagar." : "2011 में स्थापित — ग्रामीण कुशीनगर में हमारे समर्पण, शैक्षणिक उत्कृष्टता और सामुदायिक निर्माण की कहानी।"}
           />
         </div>
 

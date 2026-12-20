@@ -1,184 +1,226 @@
-import { useState, useEffect, useCallback } from "react";
+"use client";
+
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, GraduationCap, Users, Monitor, Trophy } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 const slides = [
   {
     id: 1,
     image: "/hero-banner.jpg",
-    title: "Nav Jeevan Public School Khabharabhar",
-    subtitle:
-      "NJPS Kushinagar: Empowering rural minds through top-tier UP-pattern education since 2011.",
-    tag: "Session 2026–27 Admissions Open",
-    cta: { label: "Apply for Admission", href: "/admissions?tab=apply" },
+    alt: "Students and campus view at Nav Jeevan Public School Khabharabhar",
+    en: {
+      title: "Nav Jeevan Public School",
+      subtitle:
+        "Bilingual UP-pattern education from Nursery to Class VIII in Khabharabhar, Kushinagar since 2011.",
+    },
+    hi: {
+      title: "नव जीवन पब्लिक स्कूल",
+      subtitle:
+        "2011 से खभराभार, कुशीनगर में नर्सरी से कक्षा VIII तक हिंदी और अंग्रेज़ी माध्यम की शिक्षा।",
+    },
   },
   {
     id: 2,
     image: "/national.jpg",
-    title: "Nav Jeevan Public School",
-    subtitle:
-      "Discipline, devotion, and academic excellence at NJPS Kushinagar — UP pattern learning.",
-    tag: "UP Pattern · Hindi & English Medium",
-    cta: { label: "Explore Facilities", href: "/facilities" },
+    alt: "National day celebration and morning assembly at NJPS",
+    en: {
+      title: "Discipline, care, and strong foundations",
+      subtitle:
+        "Smart classrooms, computer literacy, and attentive teachers guiding every child.",
+    },
+    hi: {
+      title: "अनुशासन, मार्गदर्शन और मज़बूत नींव",
+      subtitle:
+        "स्मार्ट कक्षाएं, कंप्यूटर शिक्षा और हर बच्चे पर ध्यान देने वाले शिक्षक।",
+    },
   },
   {
     id: 3,
     image: "/anual.jpg",
-    title: "Annual Day Celebrations at NJPS",
-    subtitle:
-      "Building strong character, digital competence, and active community at Nav Jeevan School Khabharabhar.",
-    tag: "Cultural Events, Dances & Prize Distribution",
-    cta: { label: "Know More About Us", href: "/about" },
+    alt: "Annual Day cultural program at Nav Jeevan Public School",
+    en: {
+      title: "Learning beyond the classroom",
+      subtitle:
+        "Annual day celebrations, sports, and cultural events that build confidence.",
+    },
+    hi: {
+      title: "कक्षा से आगे का सीखना",
+      subtitle:
+        "वार्षिकोत्सव, खेलकूद और सांस्कृतिक कार्यक्रम जो बच्चों का आत्मविश्वास बढ़ाते हैं।",
+    },
   },
 ];
 
-const stats = [
-  { icon: GraduationCap, value: "500+", label: "Students" },
-  { icon: Users, value: "25+", label: "Teachers" },
-  { icon: Trophy, value: "15+", label: "Years" },
+const keyFacts = [
+  { value: "2011", en: "Established", hi: "स्थापना वर्ष" },
+  { value: "500+", en: "Students", hi: "विद्यार्थी" },
+  { value: "25+", en: "Teachers", hi: "शिक्षक" },
+  { value: "Nursery–VIII", en: "Classes", hi: "कक्षाएं" },
 ];
 
 export default function HeroSection() {
   const [current, setCurrent] = useState(0);
-  const [transitioning, setTransitioning] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  const goTo = useCallback(
-    (indexOrUpdater: number | ((prev: number) => number)) => {
-      setTransitioning(true);
-      setTimeout(() => {
-        setCurrent((prev) =>
-          typeof indexOrUpdater === "function"
-            ? indexOrUpdater(prev)
-            : indexOrUpdater,
-        );
-        setTransitioning(false);
-      }, 350);
-    },
-    [],
-  );
+  const { language } = useLanguage();
+  const isHindi = language === "hi";
+  const [paused, setPaused] = useState<boolean | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const timer = setInterval(() => {
-      goTo((c: number) => (c + 1) % slides.length);
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [goTo]);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(preference.matches);
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
 
-  const slide = slides[current];
+  const stopped = paused ?? reducedMotion;
+
+  useEffect(() => {
+    if (stopped) return;
+    const timer = window.setInterval(() => {
+      setCurrent((i) => (i + 1) % slides.length);
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, [stopped]);
+
+  const slide = isHindi ? slides[current].hi : slides[current].en;
 
   return (
-    <section
-      className="relative w-full overflow-hidden"
-      style={{ height: "clamp(520px, 75vh, 900px)" }}
-    >
-      {/* Background slides */}
-      {slides.map((s, i) => {
-        if (i !== 0 && !mounted) return null;
-        return (
+    <section className="on-dark relative w-full bg-neutral-dark overflow-hidden">
+      {/* Photo stage — calibrated so headline, copy, actions, and fact bar fit cleanly at 1280x800 */}
+      <div className="relative min-h-[500px] sm:min-h-[540px] lg:min-h-[580px] flex flex-col justify-end">
+        {slides.map((s, i) => (
           <div
             key={s.id}
             className="absolute inset-0 transition-opacity duration-700"
             style={{
-              opacity: i === current && !transitioning ? 1 : 0,
+              opacity: i === current ? 1 : 0,
               zIndex: i === current ? 1 : 0,
             }}
             aria-hidden={i !== current}
           >
             <Image
               src={s.image}
-              alt={s.title}
+              alt={s.alt}
               fill
               priority={i === 0}
-              className="object-cover"
+              className="object-cover object-center"
               sizes="100vw"
             />
           </div>
-        );
-      })}
+        ))}
 
-      {/* Overlays */}
-      <div
-        className="absolute inset-0 bg-linear-to-r from-neutral-dark/90 via-neutral-dark/60 to-neutral-dark/20"
-        style={{ zIndex: 2 }}
-      />
-      <div
-        className="absolute inset-0 bg-linear-to-t from-neutral-dark/70 via-transparent to-neutral-dark/20"
-        style={{ zIndex: 2 }}
-      />
-      {/* Subtle gradient overlay for premium feel */}
-      <div
-        className="absolute inset-0 opacity-30"
-        style={{
-          zIndex: 2,
-          background: "linear-gradient(135deg, rgba(212,98,26,0.15) 0%, transparent 50%, rgba(26,107,69,0.1) 100%)",
-        }}
-      />
+        {/* Restrained directional scrim for crisp >= 7:1 text legibility */}
+        <div
+          className="absolute inset-0 bg-linear-to-r from-neutral-scrim/88 via-neutral-scrim/58 to-neutral-scrim/20"
+          style={{ zIndex: 2 }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-linear-to-t from-neutral-scrim/80 via-transparent to-neutral-scrim/25"
+          style={{ zIndex: 2 }}
+          aria-hidden="true"
+        />
 
-      {/* Content */}
-      <div
-        className="relative h-full max-w-7xl mx-auto px-4 sm:px-8 flex flex-col justify-center transition-opacity duration-300"
-        style={{ zIndex: 3, opacity: transitioning ? 0 : 1 }}
-      >
-        <div className="max-w-xl">
-          <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 backdrop-blur-sm text-white text-[10px] sm:text-xs font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-3 sm:mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-            {slide.tag}
+        {/* Slide playback control */}
+        <button
+          type="button"
+          onClick={() => setPaused(!stopped)}
+          className="absolute right-4 top-4 sm:right-6 sm:top-6 z-10 inline-flex items-center gap-1.5 rounded-lg bg-neutral-scrim/70 hover:bg-neutral-scrim/90 border border-white/15 px-3 min-h-[38px] text-xs font-medium text-on-dark transition-colors cursor-pointer"
+        >
+          {stopped ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+          <span>
+            {stopped
+              ? isHindi
+                ? "स्लाइड चलाएँ"
+                : "Play"
+              : isHindi
+              ? "रोकें"
+              : "Pause"}
           </span>
+        </button>
 
-          <h1 className="text-xl sm:text-3xl lg:text-4xl font-black text-white leading-tight tracking-tight drop-shadow-md mb-2 sm:mb-3">
-            {slide.title}
-          </h1>
+        {/* Hero copy */}
+        <div
+          className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pb-14 lg:pb-16"
+          style={{ zIndex: 3 }}
+        >
+          <div className="max-w-2xl">
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-bold text-on-dark leading-[1.08] tracking-[-0.025em]">
+              {slide.title}
+            </h1>
 
-          <p className="text-xs sm:text-sm lg:text-base text-white/85 font-medium leading-relaxed mb-5 sm:mb-7 max-w-md drop-shadow">
-            {slide.subtitle}
-          </p>
+            <p className="mt-4 text-base sm:text-lg text-on-dark-body leading-relaxed max-w-[54ch]">
+              {slide.subtitle}
+            </p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={slide.cta.href}
-              className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all active:scale-95 hover:shadow-xl"
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/admissions?tab=apply"
+                className="inline-flex items-center justify-center gap-2 px-6 min-h-[48px] bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-sm sm:text-[15px] transition-colors"
+              >
+                <span>
+                  {isHindi ? "प्रवेश की जानकारी लें" : "Enquire about admission"}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/about"
+                className="inline-flex items-center justify-center px-5 min-h-[48px] bg-neutral-scrim/55 hover:bg-neutral-scrim/80 border border-white/30 text-on-dark rounded-lg font-semibold text-sm sm:text-[15px] transition-colors"
+              >
+                {isHindi ? "विद्यालय के बारे में" : "About the school"}
+              </Link>
+            </div>
+
+            {/* Quiet slide selector */}
+            <div
+              className="mt-8 flex items-center gap-2.5"
+              role="group"
+              aria-label={isHindi ? "स्लाइड चुनें" : "Choose slide"}
             >
-              <span>{slide.cta.label}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/about"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 sm:px-5 sm:py-3 bg-white/10 hover:bg-white/20 border border-white/25 text-white rounded-xl font-bold text-xs sm:text-sm backdrop-blur-sm transition-all"
-            >
-              <span>Learn More</span>
-            </Link>
+              {slides.map((s, i) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setCurrent(i);
+                    setPaused(true);
+                  }}
+                  className={`slide-dot ${i === current ? "active" : ""}`}
+                  aria-label={
+                    isHindi ? `स्लाइड ${i + 1}` : `Show slide ${i + 1}`
+                  }
+                  aria-current={i === current ? "true" : undefined}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-
-      {/* Bottom stats bar */}
-      <div
-        className="absolute bottom-0 left-0 right-0 hidden sm:block"
-        style={{ zIndex: 4 }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="flex items-stretch backdrop-blur-md bg-white/10 border border-white/15 rounded-t-2xl overflow-hidden divide-x divide-white/10">
-            {stats.map((stat, i) => {
-              const Icon = stat.icon;
-              return (
-                <div
-                  key={i}
-                  className="flex-1 flex items-center justify-center gap-2.5 py-3.5 px-4 stat-card"
-                  style={{ animationDelay: `${i * 100}ms` }}
-                >
-                  <Icon className="w-5 h-5 text-primary" />
-                  <div className="flex flex-col leading-none">
-                    <span className="text-sm font-black text-white">{stat.value}</span>
-                    <span className="text-[10px] text-white/60 font-semibold">{stat.label}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      {/* Crisp architectural fact strip below the photo stage */}
+      <div className="bg-surface border-b border-border text-foreground">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <dl className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border">
+            {keyFacts.map((fact, idx) => (
+              <div
+                key={fact.en}
+                className={`py-4 sm:py-5 px-3 sm:px-6 first:pl-0 flex flex-col gap-0.5 ${
+                  idx >= 2 ? "border-t md:border-t-0 border-border" : ""
+                } ${idx === 2 ? "pl-0 md:pl-6" : ""}`}
+              >
+                <dt className="text-xs sm:text-sm text-neutral-muted">
+                  {isHindi ? fact.hi : fact.en}
+                </dt>
+                <dd className="font-display text-xl sm:text-2xl font-bold text-foreground tabular-nums tracking-[-0.02em]">
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

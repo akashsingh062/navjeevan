@@ -3,6 +3,7 @@ import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
 import path from "path";
 import { deleteCloudinaryAsset } from "@/lib/cloudinary";
+import { requireAdminSession } from "@/lib/adminSession";
 
 
 cloudinary.config({
@@ -12,6 +13,9 @@ cloudinary.config({
 });
 
 export async function POST(request: Request) {
+  const unauthorized = await requireAdminSession();
+  if (unauthorized) return unauthorized;
+
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File;
@@ -105,6 +109,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const unauthorized = await requireAdminSession();
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(request.url);
     const url = searchParams.get("url");

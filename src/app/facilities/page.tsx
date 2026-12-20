@@ -3,74 +3,81 @@
 import SectionHeading from "@/components/SectionHeading";
 import FacilityCard from "@/components/FacilityCard";
 import { defaultFacilities } from "@/lib/data/facilities";
-import { Lightbulb, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function FacilitiesPage() {
   const { language } = useLanguage();
+  const isHindi = language === "hi";
   const facilities = defaultFacilities;
 
   return (
-    <div className="py-12 bg-white flex-1 animate-fade-in-up">
+    <div className="py-12 sm:py-16 bg-background flex-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        <div className="mb-14 text-left">
-          <span className="text-[10px] uppercase font-black text-accent bg-accent/15 px-3 py-1 rounded-full tracking-wider inline-block mb-3">
-            {language === "en" ? "Our Infrastructure" : "हमारा बुनियादी ढांचा"}
-          </span>
+        <div className="mb-10 pb-6 border-b border-border text-left">
           <SectionHeading
             as="h1"
-            title={language === "en" ? "Our Modern School Facilities" : "हमारी आधुनिक स्कूल सुविधाएं"}
-            subtitle={language === "en" ? "Providing essential and advanced resources that foster a safe, clean, and interactive learning environment." : "सुरक्षित, स्वच्छ और इंटरैक्टिव शिक्षण वातावरण को बढ़ावा देने वाले आवश्यक और उन्नत संसाधन प्रदान करना।"}
+            title={
+              isHindi
+                ? "हमारी आधुनिक स्कूल सुविधाएं"
+                : "Our school facilities"
+            }
+            subtitle={
+              isHindi
+                ? "सुरक्षित, स्वच्छ और इंटरैक्टिव शिक्षण वातावरण के लिए आवश्यक संसाधन।"
+                : "Safe, clean, and practical resources that support daily classroom learning and student health."
+            }
           />
         </div>
 
-        <div className="mb-12 p-5 bg-neutral-light border border-gray-200 rounded-2xl flex gap-3.5 items-start text-xs text-neutral-body leading-relaxed max-w-4xl text-left">
-          <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-          <p className="font-semibold">
-            {language === "en"
-              ? "We believe that a high-standard school layout directly enhances student attendance, health, and comprehension. At Nav Jeevan Public School, we continuously invest in modern visual panels, clean drinking RO networks, and sports fields, ensuring children in Khabharabhar receive top-tier learning resources."
-              : "हमारा मानना है कि एक उच्च-स्तरीय स्कूल लेआउट सीधे छात्र उपस्थिति, स्वास्थ्य और समझ को बढ़ाता है। नव जीवन पब्लिक स्कूल में, हम आधुनिक विजुअल पैनल, स्वच्छ पेयजल आरओ नेटवर्क और खेल के मैदानों में निरंतर निवेश करते हैं, जिससे खबरभार के बच्चों को शीर्ष स्तर के सीखने के संसाधन मिलना सुनिश्चित होता है।"}
+        <div className="mb-10 p-5 bg-surface border border-border rounded-xl flex gap-3.5 items-start text-sm sm:text-[15px] text-neutral-body leading-relaxed max-w-4xl text-left">
+          <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+          <p>
+            {isHindi
+              ? "हमारा मानना है कि एक स्वच्छ और सुव्यवस्थित विद्यालय वातावरण सीधे छात्र उपस्थिति, स्वास्थ्य और समझ को बढ़ाता है। नव जीवन पब्लिक स्कूल में हम विजुअल पैनल, स्वच्छ पेयजल (आरओ) और खेल के मैदानों में निरंतर निवेश करते हैं।"
+              : "A well-kept campus directly supports student attendance, health, and focus. At Nav Jeevan Public School, we continually invest in visual teaching aids, clean RO drinking water, and open play areas for students in Khabharabhar."}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mb-14">
           {facilities.map((fac) => (
             <FacilityCard key={fac.id} facility={fac} />
           ))}
         </div>
 
-        <section className="bg-linear-to-tr from-neutral-light to-blue-50/20 border border-gray-200 rounded-3xl p-6 md:p-10 text-left flex flex-col gap-6">
-          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-wider text-xs">
-            <Lightbulb className="w-5 h-5" />
-            <span>{language === "en" ? "Facility Spotlight" : "सुविधा आकर्षण केंद्र"}</span>
-          </div>
+        <section className="bg-surface border border-border rounded-xl p-6 sm:p-10 text-left">
+          <h2 className="font-display text-2xl font-bold text-foreground mb-6">
+            {isHindi ? "सुविधा आकर्षण केंद्र" : "Facility spotlights"}
+          </h2>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            <div className="flex flex-col gap-3">
-              <h3 className="text-lg font-extrabold text-neutral-dark leading-tight">
-                {language === "en" ? "Computer IT Lab & Digital Literacy" : "कंप्यूटर आईटी लैब और डिजिटल साक्षरता"}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 lg:divide-x divide-border">
+            <div className="flex flex-col gap-2.5 lg:pr-8">
+              <h3 className="font-display text-lg font-semibold text-foreground leading-snug">
+                {isHindi
+                  ? "कंप्यूटर आईटी लैब और डिजिटल साक्षरता"
+                  : "Computer lab & digital literacy"}
               </h3>
-              <p className="text-xs md:text-sm text-neutral-body leading-relaxed font-normal">
-                {language === "en"
-                  ? "To equip our rural students for modern work brackets, we prescribe weekly computer practical sessions for Class III onwards. Our computer laboratory operates with 20+ desktop seats, teaching kids word processing, calculations in sheets, slides presentation, internet search methodologies, and keyboard touch typing under dedicated IT guides."
-                  : "हमारे ग्रामीण छात्रों को आधुनिक कौशल से लैस करने के लिए, हम कक्षा III से आगे के लिए साप्ताहिक कंप्यूटर व्यावहारिक सत्र निर्धारित करते हैं। हमारी कंप्यूटर प्रयोगशाला 20+ डेस्कटॉप सीटों के साथ संचालित होती है, जो बच्चों को वर्ड प्रोसेसिंग, शीट में गणना, स्लाइड प्रस्तुति, इंटरनेट खोज पद्धति और समर्पित आईटी गाइडों के तहत कीबोर्ड टच टाइपिंग सिखाती है।"}
+              <p className="text-sm sm:text-[15px] text-neutral-body leading-relaxed">
+                {isHindi
+                  ? "कक्षा III से आगे के छात्रों के लिए साप्ताहिक कंप्यूटर व्यावहारिक सत्र निर्धारित हैं। प्रयोगशाला में 20+ डेस्कटॉप सीटें हैं, जहाँ वर्ड प्रोसेसिंग, स्प्रेडशीट, प्रेजेंटेशन, सुरक्षित इंटरनेट खोज और कीबोर्ड टाइपिंग सिखाई जाती है।"
+                  : "From Class III onward, students attend weekly practical sessions in our computer lab with 20+ desktop seats—learning word processing, spreadsheets, presentations, internet literacy, and typing under dedicated guidance."}
               </p>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <h3 className="text-lg font-extrabold text-neutral-dark leading-tight">
-                {language === "en" ? "Bilingual Smart Classrooms" : "द्विभाषी स्मार्ट क्लासरूम"}
+            <div className="flex flex-col gap-2.5 lg:pl-8 pt-6 lg:pt-0 border-t lg:border-t-0 border-border">
+              <h3 className="font-display text-lg font-semibold text-foreground leading-snug">
+                {isHindi
+                  ? "द्विभाषी स्मार्ट क्लासरूम"
+                  : "Bilingual smart classrooms"}
               </h3>
-              <p className="text-xs md:text-sm text-neutral-body leading-relaxed font-normal">
-                {language === "en"
-                  ? "Primary and secondary instruction blocks are equipped with digital audio-visual screens and display units. This helps our teachers show animated science concepts, map projections in geography, and reading comprehension exercises in English. The visual engagement ensures children retain up to 80% more details from their lectures."
-                  : "प्राथमिक और उच्च शिक्षण ब्लॉकों को डिजिटल ऑडियो-विजुअल स्क्रीन और डिस्प्ले यूनिट से लैस किया गया है। यह हमारे शिक्षकों को एनिमेटेड विज्ञान अवधारणाओं, भूगोल में मानचित्र अनुमानों और अंग्रेजी में पढ़ने की समझ के अभ्यास को दिखाने में मदद करता है। दृश्य जुड़ाव यह सुनिश्चित करता है कि बच्चे अपने व्याख्यानों से 80% अधिक विवरण याद रखें।"}
+              <p className="text-sm sm:text-[15px] text-neutral-body leading-relaxed">
+                {isHindi
+                  ? "प्राथमिक और उच्च प्राथमिक कक्षों में डिजिटल ऑडियो-विजुअल स्क्रीन लगी हैं, जिससे शिक्षक विज्ञान की अवधारणाओं, भूगोल के मानचित्रों और अंग्रेज़ी पठन को स्पष्ट रूप से समझा पाते हैं।"
+                  : "Primary and middle-school blocks include audio-visual screens that help teachers illustrate science concepts, geography maps, and English reading exercises in both languages."}
               </p>
             </div>
           </div>
         </section>
-
       </div>
     </div>
   );

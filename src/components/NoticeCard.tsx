@@ -1,66 +1,67 @@
 import { Notice } from "@/types";
-import { Calendar, AlertTriangle, Paperclip, FileDown } from "lucide-react";
+import { Calendar, AlertCircle, Paperclip, FileDown } from "lucide-react";
 
 interface NoticeCardProps {
   notice: Notice;
   onClick?: () => void;
 }
 
+const categoryConfig: Record<string, string> = {
+  Admission: "bg-status-blue-bg text-status-blue border-status-blue/20",
+  Holiday: "bg-status-green-bg text-status-green border-status-green/20",
+  Exam: "bg-status-red-bg text-status-red border-status-red/20",
+  General: "bg-status-amber-bg text-status-amber border-status-amber/20",
+  Others: "bg-status-slate-bg text-status-slate border-status-slate/20",
+};
+
 export default function NoticeCard({ notice, onClick }: NoticeCardProps) {
   const formatDate = (isoString: string) => {
     try {
       return new Date(isoString).toLocaleDateString("en-IN", {
-        day: "numeric", month: "short", year: "numeric",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
       });
-    } catch { return isoString; }
+    } catch {
+      return isoString;
+    }
   };
 
-  const categoryConfig = {
-    Admission: { badge: "bg-blue-100 text-blue-800", border: "border-l-blue-500" },
-    Holiday:   { badge: "bg-emerald-100 text-emerald-800", border: "border-l-emerald-500" },
-    Exam:      { badge: "bg-red-100 text-red-800", border: "border-l-red-500" },
-    General:   { badge: "bg-amber-100 text-amber-800", border: "border-l-amber-500" },
-    Others:    { badge: "bg-purple-100 text-purple-800", border: "border-l-purple-500" },
-  };
-
-  const importanceBorder = {
-    red:    "border-l-red-500",
-    amber:  "border-l-amber-500",
-    green:  "border-l-emerald-500",
-    blue:   "border-l-blue-500",
-    purple: "border-l-purple-500",
-  };
-
-  const cfg = categoryConfig[notice.category as keyof typeof categoryConfig] || categoryConfig.Others;
-  const borderColor = notice.isImportant
-    ? (importanceBorder[notice.importanceColor ?? "red"] ?? "border-l-red-500")
-    : cfg.border;
+  const badgeStyle = categoryConfig[notice.category] ?? categoryConfig.Others;
 
   return (
     <article
       onClick={onClick}
-      className={`bg-white rounded-2xl border border-border border-l-4 ${borderColor} shadow-sm overflow-hidden wrap-break-word transition-all hover:shadow-md ${onClick ? "cursor-pointer" : ""}`}
+      className={`bg-surface rounded-xl border border-border overflow-hidden wrap-break-word transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-card ${
+        onClick ? "cursor-pointer" : ""
+      }`}
     >
-      <div className="px-4 pt-4 pb-3">
-
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0 ${cfg.badge}`}>
-            {notice.category}
-          </span>
-          <div className="flex items-center gap-1 text-[11px] text-neutral-body font-medium shrink-0">
-            <Calendar className="w-3 h-3" />
+      <div className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div className="flex items-center gap-2">
+            <span
+              className={`text-xs font-medium px-2.5 py-0.5 rounded-full border shrink-0 ${badgeStyle}`}
+            >
+              {notice.category}
+            </span>
+            {notice.isImportant && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-status-red">
+                <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Important</span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-neutral-muted tabular-nums shrink-0">
+            <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
             <time dateTime={notice.date}>{formatDate(notice.date)}</time>
           </div>
         </div>
 
-        <h3 className="text-sm font-extrabold text-neutral-dark leading-snug flex items-start gap-1.5 wrap-break-word">
-          {notice.isImportant && (
-            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" aria-label="Important" />
-          )}
-          <span>{notice.title}</span>
+        <h3 className="font-display text-base font-semibold text-foreground leading-snug wrap-break-word">
+          {notice.title}
         </h3>
 
-        <p className="text-xs text-neutral-body leading-relaxed mt-2 whitespace-pre-line wrap-break-word line-clamp-3">
+        <p className="text-sm text-neutral-body leading-relaxed mt-1.5 whitespace-pre-line wrap-break-word line-clamp-3">
           {notice.description}
         </p>
       </div>
@@ -71,13 +72,13 @@ export default function NoticeCard({ notice, onClick }: NoticeCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center gap-2 px-4 py-3 bg-primary-light border-t border-border text-primary text-xs font-bold transition-colors hover:bg-primary/15 active:bg-primary/20 w-full"
+          className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 bg-primary-light border-t border-border text-primary text-sm font-medium transition-colors hover:bg-primary/10"
         >
-          <div className="flex items-center gap-1.5 flex-1">
-            <Paperclip className="w-3.5 h-3.5 shrink-0" />
+          <span className="inline-flex items-center gap-2">
+            <Paperclip className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>View / Download Circular</span>
-          </div>
-          <FileDown className="w-3.5 h-3.5 shrink-0" />
+          </span>
+          <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
         </a>
       )}
     </article>
