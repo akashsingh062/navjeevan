@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
-import {
-  ADMIN_SESSION_COOKIE,
-  getAdminSessionCookieOptions,
-} from "@/lib/adminSession";
+import { clearAdminSessionCookie } from "@/lib/adminSession";
 
 export async function POST() {
   const response = NextResponse.json({ success: true });
-  response.cookies.set(ADMIN_SESSION_COOKIE, "", getAdminSessionCookieOptions(0));
+  clearAdminSessionCookie(response);
   return response;
 }

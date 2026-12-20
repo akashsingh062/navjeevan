@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getNotices, createNotice, deleteNotice, updateNotice } from "@/lib/dataManager";
-import { requireAdminSession } from "@/lib/adminSession";
+import { requireAdminAuth } from "@/lib/adminSession";
 import { z } from "zod";
 
 const noticeSchema = z.object({
@@ -9,7 +9,7 @@ const noticeSchema = z.object({
   category: z.string().min(1, "Category is required"),
   isImportant: z.boolean().optional(),
   importanceColor: z.enum(["red", "amber", "green", "blue", "purple"]).optional(),
-  attachmentUrl: z.string().optional().or(z.literal(""))
+  attachmentUrl: z.string().optional().or(z.literal("")),
 });
 
 export async function GET() {
@@ -18,15 +18,12 @@ export async function GET() {
     return NextResponse.json({ success: true, notices: list });
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : "Failed to fetch notices.";
-    return NextResponse.json(
-      { success: false, message: errMsg },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errMsg }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
-  const unauthorized = await requireAdminSession();
+  const unauthorized = await requireAdminAuth();
   if (unauthorized) return unauthorized;
 
   try {
@@ -40,7 +37,7 @@ export async function POST(request: Request) {
       isImportant: !!validatedData.isImportant,
       importanceColor: validatedData.importanceColor || "blue",
       attachmentUrl: validatedData.attachmentUrl || "",
-      date: new Date().toISOString()
+      date: new Date().toISOString(),
     });
 
     return NextResponse.json({ success: true, notice: newNotice }, { status: 201 });
@@ -48,55 +45,61 @@ export async function POST(request: Request) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, message: error.issues[0]?.message || "Invalid input data." },
-        { status: 400 }
+        { status: 400 },
       );
     }
     const errMsg = error instanceof Error ? error.message : "Failed to create notice.";
-    return NextResponse.json(
-      { success: false, message: errMsg },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errMsg }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request) {
-  const unauthorized = await requireAdminSession();
+  const unauthorized = await requireAdminAuth();
   if (unauthorized) return unauthorized;
 
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: "Missing notice ID parameter." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Missing notice ID parameter." },
+        { status: 400 },
+      );
     }
 
     const success = await deleteNotice(id);
     if (success) {
       return NextResponse.json({ success: true, message: "Notice deleted successfully." });
     }
-    return NextResponse.json({ success: false, message: "Notice item not found or failed to delete." }, { status: 404 });
+    return NextResponse.json(
+      { success: false, message: "Notice item not found or failed to delete." },
+      { status: 404 },
+    );
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : "Failed to delete notice.";
-    return NextResponse.json(
-      { success: false, message: errMsg },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errMsg }, { status: 500 });
   }
 }
 
 export async function PUT(request: Request) {
-  const unauthorized = await requireAdminSession();
+  const unauthorized = await requireAdminAuth();
   if (unauthorized) return unauthorized;
 
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: "Missing notice ID parameter." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Missing notice ID parameter." },
+        { status: 400 },
+      );
     }
 
     const body = await request.json();
     const validatedData = noticeSchema.parse(body);
+
+    const existingNotices = await getNotices();
+    const existing = existingNotices.find((n) => (n.id || n._id) === id);
 
     const updatedNotice = await updateNotice(id, {
       title: validatedData.title,
@@ -105,24 +108,24 @@ export async function PUT(request: Request) {
       isImportant: !!validatedData.isImportant,
       importanceColor: validatedData.importanceColor || "blue",
       attachmentUrl: validatedData.attachmentUrl || "",
-      date: new Date().toISOString()
+      date: existing?.date || new Date().toISOString(),
     });
 
     if (updatedNotice) {
       return NextResponse.json({ success: true, notice: updatedNotice });
     }
-    return NextResponse.json({ success: false, message: "Notice item not found or failed to update." }, { status: 404 });
+    return NextResponse.json(
+      { success: false, message: "Notice item not found or failed to update." },
+      { status: 404 },
+    );
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, message: error.issues[0]?.message || "Invalid input data." },
-        { status: 400 }
+        { status: 400 },
       );
     }
     const errMsg = error instanceof Error ? error.message : "Failed to update notice.";
-    return NextResponse.json(
-      { success: false, message: errMsg },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errMsg }, { status: 500 });
   }
 }

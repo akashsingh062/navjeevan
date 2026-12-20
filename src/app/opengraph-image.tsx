@@ -1,9 +1,7 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
-
 export const alt =
-  "Nav Jeevan Public School – NJPS Khabharabhar | Best School in Kushinagar, UP";
+  "Nav Jeevan Public School – NJPS Khabharabhar | Kushinagar, UP";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,164 +13,83 @@ export default function OgImage() {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        background:
-          "linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%)",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
+        background: "#181B1F",
+        color: "#FAF8F4",
+        padding: "72px 80px",
         fontFamily: "sans-serif",
-        position: "relative",
-        overflow: "hidden",
       }}
     >
       <div
         style={{
-          position: "absolute",
-          top: -80,
-          right: -80,
-          width: 300,
-          height: 300,
-          borderRadius: "50%",
-          background: "rgba(212, 98, 26, 0.15)",
-          display: "flex",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          bottom: -60,
-          left: -60,
-          width: 250,
-          height: 250,
-          borderRadius: "50%",
-          background: "rgba(26, 107, 69, 0.15)",
-          display: "flex",
-        }}
-      />
-
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 6,
-          background: "linear-gradient(90deg, #D4621A, #1A6B45, #D4621A)",
-          display: "flex",
-        }}
-      />
-
-      <div
-        style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
-          width: 100,
-          height: 100,
-          borderRadius: 20,
-          background: "linear-gradient(135deg, #D4621A, #B8521A)",
-          marginBottom: 28,
-          boxShadow: "0 8px 32px rgba(212, 98, 26, 0.4)",
+          gap: 18,
         }}
       >
-        <span
+        <div
           style={{
-            fontSize: 36,
-            fontWeight: 900,
-            color: "white",
-            letterSpacing: -1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 64,
+            height: 64,
+            borderRadius: 14,
+            background: "#B34B0E",
+            color: "#FFFFFF",
+            fontSize: 28,
+            fontWeight: 800,
           }}
         >
           NJ
+        </div>
+        <span style={{ fontSize: 22, color: "#D8D2C8", fontWeight: 600 }}>
+          Established 2011 · Nursery to Class VIII
         </span>
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <span
+      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div
           style={{
-            fontSize: 48,
-            fontWeight: 900,
-            color: "white",
-            letterSpacing: -1,
-            lineHeight: 1.1,
-            textAlign: "center",
+            fontSize: 64,
+            fontWeight: 800,
+            color: "#FAF8F4",
+            lineHeight: 1.08,
+            letterSpacing: -1.5,
           }}
         >
           Nav Jeevan Public School
-        </span>
-        <span
+        </div>
+        <div
           style={{
-            fontSize: 22,
-            fontWeight: 700,
-            color: "#D4621A",
-            letterSpacing: 4,
-            textTransform: "uppercase" as const,
-            marginTop: 4,
+            fontSize: 26,
+            color: "#D8D2C8",
+            maxWidth: 880,
+            lineHeight: 1.4,
           }}
         >
-          NJPS Khabharabhar
-        </span>
+          Bilingual UP-pattern education with smart classrooms and computer
+          literacy in Khabharabhar, Kaptanganj, Kushinagar.
+        </div>
       </div>
-
-      <div
-        style={{
-          width: 80,
-          height: 4,
-          borderRadius: 4,
-          background: "linear-gradient(90deg, #D4621A, #1A6B45)",
-          marginTop: 24,
-          marginBottom: 20,
-          display: "flex",
-        }}
-      />
-
-      <span
-        style={{
-          fontSize: 20,
-          fontWeight: 600,
-          color: "rgba(255,255,255,0.75)",
-          textAlign: "center",
-          maxWidth: 700,
-          lineHeight: 1.4,
-        }}
-      >
-        Best UP-Pattern School in Kaptanganj, Kushinagar, Uttar Pradesh
-      </span>
 
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 8,
-          marginTop: 28,
-          padding: "10px 24px",
-          borderRadius: 50,
-          background: "rgba(255,255,255,0.08)",
-          border: "1px solid rgba(255,255,255,0.12)",
+          justifyContent: "space-between",
+          width: "100%",
+          borderTop: "1px solid rgba(250, 248, 244, 0.16)",
+          paddingTop: 24,
+          fontSize: 20,
+          color: "#E58A4F",
+          fontWeight: 600,
         }}
       >
-        <span style={{ fontSize: 16, color: "rgba(255,255,255,0.6)" }}>
-          📍 Khabharabhar, Kaptanganj, Kushinagar, UP 274301
-        </span>
+        <span>Khabharabhar, Kaptanganj, Kushinagar, UP – 274301</span>
+        <span style={{ color: "#B9B3A9" }}>njpskhabharabhar.vercel.app</span>
       </div>
-
-      <div
-        style={{
-          position: "absolute",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: 6,
-          background: "linear-gradient(90deg, #1A6B45, #D4621A, #1A6B45)",
-          display: "flex",
-        }}
-      />
     </div>,
     { ...size },
   );

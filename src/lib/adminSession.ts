@@ -2,105 +2,105 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-export const ADMIN_SESSION_COOKIE = "navjeevan_admin_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
-
-interface SessionPayload {
-  sub: string;
-  exp: number;
-}
+export const ADMIN_COOKIE_NAME = "njps_admin_session";
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12; // 12 hours
 
 function getSessionSecret(): string | null {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  if (!secret || secret.trim().length < 16) return null;
-  return secret;
-}
-
-function sign(data: string, secret: string): string {
-  return crypto.createHmac("sha256", secret).update(data).digest("base64url");
-}
-
-/**
- * Constant-time string comparison by comparing SHA-256 digests so
- * input length differences cannot leak via timing or throw errors.
- */
-export function safeCompare(a: string, b: string): boolean {
-  const hashA = crypto.createHash("sha256").update(a, "utf8").digest();
-  const hashB = crypto.createHash("sha256").update(b, "utf8").digest();
-  return crypto.timingSafeEqual(hashA, hashB);
-}
-
-export function createAdminSessionValue(username: string): string {
-  const secret = getSessionSecret();
-  if (!secret) {
-    throw new Error("ADMIN_SESSION_SECRET must be set (minimum 16 characters).");
+  const secret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (secret && secret.length >= 16) return secret;
+  if (process.env.NODE_ENV !== "production") {
+    return "dev-only-insecure-session-secret-change-me";
   }
-  const payload: SessionPayload = {
-    sub: username,
-    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
-  };
-  const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-  const signature = sign(encodedPayload, secret);
-  return `${encodedPayload}.${signature}`;
+  return null;
 }
 
-export function verifyAdminSessionValue(token: string | undefined): SessionPayload | null {
-  if (!token) return null;
+export function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function createAdminSessionToken(username: string): string | null {
   const secret = getSessionSecret();
   if (!secret) return null;
 
-  const dotIndex = token.indexOf(".");
-  if (dotIndex <= 0 || dotIndex !== token.lastIndexOf(".")) return null;
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: username,
+      exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
+    }),
+    "utf8",
+  ).toString("base64url");
 
-  const encodedPayload = token.slice(0, dotIndex);
-  const providedSig = token.slice(dotIndex + 1);
-  if (!encodedPayload || !providedSig) return null;
+  const signature = crypto
+    .createHmac("sha256", secret)
+    .update(payload)
+    .digest("base64url");
 
-  const expectedSig = sign(encodedPayload, secret);
-  const providedBuf = Buffer.from(providedSig, "utf8");
-  const expectedBuf = Buffer.from(expectedSig, "utf8");
-  if (providedBuf.length !== expectedBuf.length) return null;
-  if (!crypto.timingSafeEqual(providedBuf, expectedBuf)) return null;
+  return `${payload}.${signature}`;
+}
+
+export function verifyAdminSessionToken(token: string | undefined | null): boolean {
+  if (!token) return false;
+  const secret = getSessionSecret();
+  if (!secret) return false;
+
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+
+  const [payload, signature] = parts;
+  if (!payload || !signature) return false;
+
+  const expectedSig = crypto
+    .createHmac("sha256", secret)
+    .update(payload)
+    .digest("base64url");
+
+  if (!safeEqual(signature, expectedSig)) return false;
 
   try {
-    const payload = JSON.parse(
-      Buffer.from(encodedPayload, "base64url").toString("utf8"),
-    ) as SessionPayload;
-    if (
-      !payload ||
-      typeof payload.sub !== "string" ||
-      typeof payload.exp !== "number"
-    ) {
-      return null;
-    }
-    if (payload.exp <= Math.floor(Date.now() / 1000)) return null;
-    return payload;
+    const decoded = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as { sub?: string; exp?: number };
+    if (typeof decoded.exp !== "number") return false;
+    return decoded.exp > Math.floor(Date.now() / 1000);
   } catch {
-    return null;
+    return false;
   }
 }
 
-export function getAdminSessionCookieOptions(maxAge = SESSION_TTL_SECONDS) {
-  return {
+export function setAdminSessionCookie(response: NextResponse, token: string): void {
+  response.cookies.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: "lax" as const,
+    sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge,
-  };
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  });
 }
 
-export async function isAdminAuthenticated(): Promise<boolean> {
+export function clearAdminSessionCookie(response: NextResponse): void {
+  response.cookies.set(ADMIN_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+}
+
+export async function isRequestAdminAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
-  return verifyAdminSessionValue(token) !== null;
+  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
+  return verifyAdminSessionToken(token);
 }
 
-export async function requireAdminSession(): Promise<NextResponse | null> {
-  const authenticated = await isAdminAuthenticated();
+export async function requireAdminAuth(): Promise<NextResponse | null> {
+  const authenticated = await isRequestAdminAuthenticated();
   if (!authenticated) {
     return NextResponse.json(
-      { success: false, message: "Unauthorized. Please log in as administrator." },
+      { success: false, message: "Unauthorized. Please sign in as an administrator." },
       { status: 401 },
     );
   }

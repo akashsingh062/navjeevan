@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { getGallery, createGalleryItem, deleteGalleryItem } from "@/lib/dataManager";
-import { requireAdminSession } from "@/lib/adminSession";
+import { requireAdminAuth } from "@/lib/adminSession";
 import { z } from "zod";
 import { resolveLink } from "@/lib/resolver";
 import { GalleryModel } from "@/lib/models";
@@ -10,7 +11,7 @@ const gallerySchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters long"),
   category: z.string().min(1, "Category is required"),
   imageUrl: z.string().url("Please provide a valid image URL link"),
-  sourceUrl: z.string().url().optional().or(z.literal(""))
+  sourceUrl: z.string().url().optional().or(z.literal("")),
 });
 
 function isUrlExpired(url: string): boolean {
@@ -19,7 +20,7 @@ function isUrlExpired(url: string): boolean {
     const oe = u.searchParams.get("oe");
     if (!oe) return false;
     const expTimestamp = parseInt(oe, 16) * 1000;
-    return Date.now() > (expTimestamp - 3600 * 1000); // 1-hour buffer
+    return Date.now() > expTimestamp - 3600 * 1000;
   } catch {
     return true;
   }
@@ -47,7 +48,6 @@ export async function GET() {
   try {
     const list = await getGallery();
 
-    // Check for expired links and resolve them dynamically on-the-fly
     for (const item of list) {
       if (item.imageUrl && item.sourceUrl && isUrlExpired(item.imageUrl)) {
         try {
@@ -64,10 +64,13 @@ export async function GET() {
             const freshUrl = newUrls[targetIndex] || newUrls[0];
             if (freshUrl) {
               item.imageUrl = freshUrl;
-              // Update database record in background
-              await connectToDatabase();
-              await GalleryModel.findByIdAndUpdate(item.id, { imageUrl: freshUrl });
-              console.log(`Successfully updated expired image URL for: ${item.title}`);
+              if (item.id && mongoose.Types.ObjectId.isValid(item.id)) {
+                const conn = await connectToDatabase();
+                if (conn) {
+                  await GalleryModel.findByIdAndUpdate(item.id, { imageUrl: freshUrl });
+                  console.log(`Successfully updated expired image URL for: ${item.title}`);
+                }
+              }
             }
           }
         } catch (err) {
@@ -79,15 +82,12 @@ export async function GET() {
     return NextResponse.json({ success: true, gallery: list });
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : "Failed to fetch gallery.";
-    return NextResponse.json(
-      { success: false, message: errMsg },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errMsg }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
-  const unauthorized = await requireAdminSession();
+  const unauthorized = await requireAdminAuth();
   if (unauthorized) return unauthorized;
 
   try {
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
       category: validatedData.category,
       imageUrl: validatedData.imageUrl,
       sourceUrl: finalSourceUrl,
-      uploadedAt: new Date().toISOString()
+      uploadedAt: new Date().toISOString(),
     });
 
     return NextResponse.json({ success: true, item: newItem }, { status: 201 });
@@ -115,38 +115,41 @@ export async function POST(request: Request) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, message: error.issues[0]?.message || "Invalid input data." },
-        { status: 400 }
+        { status: 400 },
       );
     }
     const errMsg = error instanceof Error ? error.message : "Failed to create gallery item.";
-    return NextResponse.json(
-      { success: false, message: errMsg },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errMsg }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request) {
-  const unauthorized = await requireAdminSession();
+  const unauthorized = await requireAdminAuth();
   if (unauthorized) return unauthorized;
 
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: "Missing item ID parameter." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Missing item ID parameter." },
+        { status: 400 },
+      );
     }
 
     const success = await deleteGalleryItem(id);
     if (success) {
-      return NextResponse.json({ success: true, message: "Gallery photo deleted successfully." });
+      return NextResponse.json({
+        success: true,
+        message: "Gallery photo deleted successfully.",
+      });
     }
-    return NextResponse.json({ success: false, message: "Gallery item not found or failed to delete." }, { status: 404 });
+    return NextResponse.json(
+      { success: false, message: "Gallery item not found or failed to delete." },
+      { status: 404 },
+    );
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : "Failed to delete gallery item.";
-    return NextResponse.json(
-      { success: false, message: errMsg },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errMsg }, { status: 500 });
   }
 }

@@ -37,6 +37,28 @@ interface DBGalleryItem {
   uploadedAt: string;
 }
 
+const CACHE_TTL_MS = 30 * 1000; // 30 seconds TTL so serverless instances stay fresh
+
+interface CacheEntry<T> {
+  data: T;
+  expiresAt: number;
+}
+
+let cachedNotices: CacheEntry<Notice[]> | null = null;
+let cachedFaculty: CacheEntry<Faculty[]> | null = null;
+let cachedGallery: CacheEntry<GalleryItem[]> | null = null;
+let isSeeded = false;
+
+function readCache<T>(entry: CacheEntry<T> | null): T | null {
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) return null;
+  return entry.data;
+}
+
+function writeCache<T>(data: T): CacheEntry<T> {
+  return { data, expiresAt: Date.now() + CACHE_TTL_MS };
+}
+
 async function isDbConnected(): Promise<boolean> {
   try {
     const conn = await connectToDatabase();
@@ -48,30 +70,22 @@ async function isDbConnected(): Promise<boolean> {
   }
 }
 
-let cachedNotices: Notice[] | null = null;
-let cachedFaculty: Faculty[] | null = null;
-let cachedGallery: GalleryItem[] | null = null;
-let isSeeded = false;
-
 async function ensureDbSeeded() {
   if (isSeeded) return;
   try {
     const noticesCount = await NoticeModel.countDocuments();
     if (noticesCount === 0 && defaultNotices.length > 0) {
       await NoticeModel.insertMany(defaultNotices);
-      console.log("Seeded database with default school notices.");
     }
 
     const facultyCount = await FacultyModel.countDocuments();
     if (facultyCount === 0 && defaultFaculty.length > 0) {
       await FacultyModel.insertMany(defaultFaculty);
-      console.log("Seeded database with default school faculty.");
     }
 
     const galleryCount = await GalleryModel.countDocuments();
     if (galleryCount === 0 && defaultGallery.length > 0) {
       await GalleryModel.insertMany(defaultGallery);
-      console.log("Seeded database with default school gallery items.");
     }
     isSeeded = true;
   } catch (err) {
@@ -80,14 +94,16 @@ async function ensureDbSeeded() {
 }
 
 export async function getNotices(): Promise<Notice[]> {
-  if (cachedNotices) {
-    return cachedNotices;
-  }
+  const fresh = readCache(cachedNotices);
+  if (fresh) return fresh;
+
   if (await isDbConnected()) {
     try {
       await ensureDbSeeded();
-      const rawNotices = await NoticeModel.find({}).sort({ isImportant: -1, date: -1 }).lean() as unknown as DBNotice[];
-      cachedNotices = rawNotices.map((n: DBNotice) => ({
+      const rawNotices = (await NoticeModel.find({})
+        .sort({ isImportant: -1, date: -1 })
+        .lean()) as unknown as DBNotice[];
+      const mapped = rawNotices.map((n: DBNotice) => ({
         id: n._id.toString(),
         title: n.title,
         description: n.description,
@@ -95,9 +111,10 @@ export async function getNotices(): Promise<Notice[]> {
         category: n.category,
         isImportant: !!n.isImportant,
         importanceColor: n.importanceColor || "blue",
-        attachmentUrl: n.attachmentUrl || ""
+        attachmentUrl: n.attachmentUrl || "",
       }));
-      return cachedNotices;
+      cachedNotices = writeCache(mapped);
+      return mapped;
     } catch (err) {
       console.error("Failed to fetch notices from database, using static fallback:", err);
     }
@@ -110,23 +127,26 @@ export async function getNotices(): Promise<Notice[]> {
 }
 
 export async function getFaculty(): Promise<Faculty[]> {
-  if (cachedFaculty) {
-    return cachedFaculty;
-  }
+  const fresh = readCache(cachedFaculty);
+  if (fresh) return fresh;
+
   if (await isDbConnected()) {
     try {
       await ensureDbSeeded();
-      const rawFaculty = await FacultyModel.find({}).sort({ order: 1, name: 1 }).lean() as unknown as DBFaculty[];
-      cachedFaculty = rawFaculty.map((f: DBFaculty) => ({
+      const rawFaculty = (await FacultyModel.find({})
+        .sort({ order: 1, name: 1 })
+        .lean()) as unknown as DBFaculty[];
+      const mapped = rawFaculty.map((f: DBFaculty) => ({
         id: f._id.toString(),
         name: f.name,
         subject: f.subject,
         qualification: f.qualification || "",
         experience: f.experience || "",
         imageUrl: f.imageUrl || "",
-        order: f.order || 99
+        order: f.order || 99,
       }));
-      return cachedFaculty;
+      cachedFaculty = writeCache(mapped);
+      return mapped;
     } catch (err) {
       console.error("Failed to fetch faculty from database, using static fallback:", err);
     }
@@ -135,34 +155,38 @@ export async function getFaculty(): Promise<Faculty[]> {
 }
 
 export async function getGallery(): Promise<GalleryItem[]> {
-  if (cachedGallery) {
-    return cachedGallery;
-  }
+  const fresh = readCache(cachedGallery);
+  if (fresh) return fresh;
+
   if (await isDbConnected()) {
     try {
       await ensureDbSeeded();
-      const rawGallery = await GalleryModel.find({}).sort({ uploadedAt: -1 }).lean() as unknown as DBGalleryItem[];
-      cachedGallery = rawGallery.map((g: DBGalleryItem) => ({
+      const rawGallery = (await GalleryModel.find({})
+        .sort({ uploadedAt: -1 })
+        .lean()) as unknown as DBGalleryItem[];
+      const mapped = rawGallery.map((g: DBGalleryItem) => ({
         id: g._id.toString(),
         imageUrl: g.imageUrl,
         sourceUrl: g.sourceUrl || "",
         category: g.category,
         title: g.title,
-        uploadedAt: g.uploadedAt
+        uploadedAt: g.uploadedAt,
       }));
-      return cachedGallery;
+      cachedGallery = writeCache(mapped);
+      return mapped;
     } catch (err) {
       console.error("Failed to fetch gallery from database, using static fallback:", err);
     }
   }
-  return [...defaultGallery].map((item, index) => ({
-    id: `static-gallery-${index}`,
-    ...item
-  })).sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
+  return [...defaultGallery]
+    .map((item, index) => ({
+      id: `static-gallery-${index}`,
+      ...item,
+    }))
+    .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
 }
 
 export function getFacilities(): Facility[] {
-
   return defaultFacilities;
 }
 
@@ -170,55 +194,36 @@ export async function createNotice(notice: Omit<Notice, "id" | "_id">): Promise<
   cachedNotices = null;
   if (await isDbConnected()) {
     const doc = await NoticeModel.create(notice);
-    return {
-      id: doc._id.toString(),
-      ...notice
-    };
+    return { id: doc._id.toString(), ...notice };
   }
-
-  const newNotice = {
-    id: `notice-local-${Date.now()}`,
-    ...notice
-  };
-  defaultNotices.unshift(newNotice);
-  return newNotice;
+  throw new Error("Database is not connected. Cannot save notice.");
 }
 
-export async function createGalleryItem(item: Omit<GalleryItem, "id" | "_id">): Promise<GalleryItem> {
+export async function createGalleryItem(
+  item: Omit<GalleryItem, "id" | "_id">,
+): Promise<GalleryItem> {
   cachedGallery = null;
   if (await isDbConnected()) {
     const doc = await GalleryModel.create(item);
-    return {
-      id: doc._id.toString(),
-      ...item
-    };
+    return { id: doc._id.toString(), ...item };
   }
-  const newItem = {
-    id: `gallery-local-${Date.now()}`,
-    ...item
-  };
-  defaultGallery.unshift(newItem);
-  return newItem;
+  throw new Error("Database is not connected. Cannot save gallery item.");
 }
 
-export async function createFacultyMember(member: Omit<Faculty, "id" | "_id">): Promise<Faculty> {
+export async function createFacultyMember(
+  member: Omit<Faculty, "id" | "_id">,
+): Promise<Faculty> {
   cachedFaculty = null;
   if (await isDbConnected()) {
     const doc = await FacultyModel.create(member);
-    return {
-      id: doc._id.toString(),
-      ...member
-    };
+    return { id: doc._id.toString(), ...member };
   }
-  const newMember = {
-    id: `faculty-local-${Date.now()}`,
-    ...member
-  };
-  defaultFaculty.push(newMember);
-  return newMember;
+  throw new Error("Database is not connected. Cannot save faculty member.");
 }
 
-export async function saveContactInquiry(inquiry: Omit<ContactInquiry, "_id">): Promise<boolean> {
+export async function saveContactInquiry(
+  inquiry: Omit<ContactInquiry, "_id">,
+): Promise<boolean> {
   if (await isDbConnected()) {
     try {
       await ContactModel.create(inquiry);
@@ -228,11 +233,14 @@ export async function saveContactInquiry(inquiry: Omit<ContactInquiry, "_id">): 
       return false;
     }
   }
-  console.log("Mock saved inquiry:", inquiry);
-  return true;
+  // Never silently claim success when the database is unavailable
+  return false;
 }
 
-export async function updateNotice(id: string, notice: Omit<Notice, "id" | "_id">): Promise<Notice | null> {
+export async function updateNotice(
+  id: string,
+  notice: Omit<Notice, "id" | "_id">,
+): Promise<Notice | null> {
   cachedNotices = null;
   if (await isDbConnected()) {
     try {
@@ -250,7 +258,7 @@ export async function updateNotice(id: string, notice: Omit<Notice, "id" | "_id"
           category: doc.category,
           isImportant: doc.isImportant,
           importanceColor: doc.importanceColor || "blue",
-          attachmentUrl: doc.attachmentUrl || ""
+          attachmentUrl: doc.attachmentUrl || "",
         };
       }
       return null;
@@ -259,19 +267,13 @@ export async function updateNotice(id: string, notice: Omit<Notice, "id" | "_id"
       return null;
     }
   }
-  const index = defaultNotices.findIndex(n => n.id === id);
-  if (index !== -1) {
-    const updated = {
-      id,
-      ...notice
-    };
-    defaultNotices[index] = updated;
-    return updated;
-  }
   return null;
 }
 
-export async function updateFacultyMember(id: string, member: Omit<Faculty, "id" | "_id">): Promise<Faculty | null> {
+export async function updateFacultyMember(
+  id: string,
+  member: Omit<Faculty, "id" | "_id">,
+): Promise<Faculty | null> {
   cachedFaculty = null;
   if (await isDbConnected()) {
     try {
@@ -288,7 +290,7 @@ export async function updateFacultyMember(id: string, member: Omit<Faculty, "id"
           qualification: doc.qualification || "",
           experience: doc.experience || "",
           imageUrl: doc.imageUrl || "",
-          order: doc.order || 99
+          order: doc.order || 99,
         };
       }
       return null;
@@ -296,15 +298,6 @@ export async function updateFacultyMember(id: string, member: Omit<Faculty, "id"
       console.error("Failed to update faculty member in database:", err);
       return null;
     }
-  }
-  const index = defaultFaculty.findIndex(f => f.id === id);
-  if (index !== -1) {
-    const updated = {
-      id,
-      ...member
-    };
-    defaultFaculty[index] = updated;
-    return updated;
   }
   return null;
 }
@@ -327,11 +320,6 @@ export async function deleteNotice(id: string): Promise<boolean> {
       return false;
     }
   }
-  const index = defaultNotices.findIndex(n => n.id === id);
-  if (index !== -1) {
-    defaultNotices.splice(index, 1);
-    return true;
-  }
   return false;
 }
 
@@ -353,11 +341,6 @@ export async function deleteGalleryItem(id: string): Promise<boolean> {
       return false;
     }
   }
-  const index = defaultGallery.findIndex(g => g.id === id);
-  if (index !== -1) {
-    defaultGallery.splice(index, 1);
-    return true;
-  }
   return false;
 }
 
@@ -378,11 +361,6 @@ export async function deleteFacultyMember(id: string): Promise<boolean> {
       console.error("Failed to delete faculty member from database:", err);
       return false;
     }
-  }
-  const index = defaultFaculty.findIndex(f => f.id === id);
-  if (index !== -1) {
-    defaultFaculty.splice(index, 1);
-    return true;
   }
   return false;
 }

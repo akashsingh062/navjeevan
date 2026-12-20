@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Move, ZoomIn, ZoomOut, Crop, Check, X, Square, Circle } from "lucide-react";
+import { Move, ZoomIn, ZoomOut, Crop, Check, X } from "lucide-react";
 
 interface ImageCropperProps {
   isOpen: boolean;
@@ -47,9 +47,10 @@ export default function ImageCropper({ isOpen, onClose, imageSrc, onCrop }: Imag
   const guideLeft = (viewportSize - guideW) / 2;
   const guideTop = (viewportSize - guideH) / 2;
 
-  // Reset natural state when modal opens
+  // Reset natural state when modal opens (defer to next tick to satisfy react-hooks/set-state-in-effect)
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    const timer = window.setTimeout(() => {
       setNaturalSize(null);
       setBaseSize({ width: 0, height: 0 });
       setPosition({ x: 0, y: 0 });
@@ -57,7 +58,8 @@ export default function ImageCropper({ isOpen, onClose, imageSrc, onCrop }: Imag
       setAspectRatio("1:1");
       setFitMode("cover");
       setFrameType("circle");
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [isOpen, imageSrc]);
 
   // Check if image is already cached/complete on mount or when src changes
@@ -99,15 +101,16 @@ export default function ImageCropper({ isOpen, onClose, imageSrc, onCrop }: Imag
       }
     }
 
-    setBaseSize({ width: w, height: h });
-    
-    // Centering alignment relative to the viewport (centers on the guide)
-    setPosition({
-      x: (viewportSize - w) / 2,
-      y: (viewportSize - h) / 2
-    });
-    setZoom(1);
-  }, [naturalSize, aspectRatio, fitMode]);
+    const timer = window.setTimeout(() => {
+      setBaseSize({ width: w, height: h });
+      setPosition({
+        x: (viewportSize - w) / 2,
+        y: (viewportSize - h) / 2,
+      });
+      setZoom(1);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [naturalSize, aspectRatio, fitMode, guideW, guideH]);
 
   if (!isOpen) return null;
 

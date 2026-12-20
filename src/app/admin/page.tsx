@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
-import { FileText, Camera, Users, LogOut, Globe, Shield, Activity, TrendingUp, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { FileText, Camera, Users, LogOut, Globe, Shield, Activity, TrendingUp } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { Notice, Faculty, GalleryItem } from "@/types";
 import AdminLogin from "@/components/admin/AdminLogin";
@@ -120,9 +121,21 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    if (isLoggedIn) {
-      refreshData();
-    }
+    if (!isLoggedIn) return;
+    let active = true;
+    Promise.all([
+      fetch("/api/notices").then((r) => r.json()).catch(() => null),
+      fetch("/api/faculty").then((r) => r.json()).catch(() => null),
+      fetch("/api/gallery").then((r) => r.json()).catch(() => null),
+    ]).then(([noticesData, facultyData, galleryData]) => {
+      if (!active) return;
+      if (noticesData?.success) setNoticesList(noticesData.notices);
+      if (facultyData?.success) setFacultyList(facultyData.faculty);
+      if (galleryData?.success) setGalleryList(galleryData.gallery);
+    });
+    return () => {
+      active = false;
+    };
   }, [isLoggedIn]);
 
   const triggerConfirm = (title: string, message: string, onConfirm: () => void) => {
@@ -241,13 +254,13 @@ export default function AdminDashboard() {
 
         {/* Sidebar Footer options */}
         <div className="p-4 border-t border-slate-800/60 flex flex-col gap-1.5 shrink-0">
-          <a
+          <Link
             href="/"
             className="flex items-center gap-2.5 px-4.5 py-3 rounded-xl text-xs font-bold transition-colors text-slate-400 hover:text-white hover:bg-white/[0.04]"
           >
             <Globe className="w-4 h-4 shrink-0" />
             <span>Go to Website</span>
-          </a>
+          </Link>
           <button
             onClick={() => triggerConfirm(
               "Sign Out",
@@ -274,13 +287,13 @@ export default function AdminDashboard() {
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <a
+          <Link
             href="/"
             title="Go to Website"
             className="p-2 text-slate-400 hover:text-white transition-colors flex items-center justify-center rounded-lg hover:bg-slate-800/50"
           >
             <Globe className="w-4 h-4" />
-          </a>
+          </Link>
           <button
             onClick={() => triggerConfirm(
               "Sign Out",
@@ -320,13 +333,13 @@ export default function AdminDashboard() {
             </p>
           </div>
           <div className="flex items-center gap-2.5 self-stretch sm:self-auto justify-end">
-            <a
+            <Link
               href="/"
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-200 hover:bg-slate-50 bg-white text-slate-700 rounded-xl font-bold text-xs transition-all focus:outline-none cursor-pointer"
             >
               <Globe className="w-4 h-4 text-slate-500" />
               <span>Go to Website</span>
-            </a>
+            </Link>
             <button
               onClick={() => triggerConfirm(
                 "Sign Out",

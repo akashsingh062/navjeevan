@@ -1,84 +1,66 @@
 /**
- * Utility to optimize image URLs.
- * Especially handles Cloudinary URLs to append optimization parameters (f_auto, q_auto, width, height)
- * and bypasses Next.js image optimization by serving optimized files directly from Cloudinary CDN.
+ * Utility to optimize Cloudinary image URLs with f_auto, q_auto, and dimensions.
+ * Leaves non-Cloudinary URLs, local assets, videos, and raw documents unchanged.
  */
+const CLOUDINARY_TRANSFORM_TOKEN =
+  /^(?:[a-z]{1,3}_[^,/]+)(?:,[a-z]{1,3}_[^,/]+)*$/;
+
 export function getOptimizedImageUrl(
   url: string | undefined | null,
   width?: number,
-  height?: number
+  height?: number,
 ): string {
   if (!url) return "";
 
-  // If it's a relative/local URL, just return it as is
   if (!url.startsWith("http://") && !url.startsWith("https://")) {
     return url;
   }
 
-  // Only optimize Cloudinary images
   if (!url.includes("cloudinary.com")) {
     return url;
   }
 
-  // Skip video files or raw files that shouldn't be optimized as images
   const lowerUrl = url.toLowerCase();
-  const isVideo =
+  if (
     lowerUrl.includes(".mp4") ||
     lowerUrl.includes(".webm") ||
     lowerUrl.includes(".ogg") ||
-    lowerUrl.includes("/video/upload/");
-  
-  if (isVideo) {
+    lowerUrl.includes(".pdf") ||
+    lowerUrl.includes("/video/upload/") ||
+    lowerUrl.includes("/raw/upload/")
+  ) {
     return url;
   }
 
   try {
-    // Standard Cloudinary URL structure: https://res.cloudinary.com/<cloud_name>/image/upload/<version>/<public_id>
-    // We want to insert transformations right after "/upload/"
     const uploadIndex = url.indexOf("/upload/");
-    if (uploadIndex === -1) {
-      return url;
-    }
+    if (uploadIndex === -1) return url;
 
-    const prefix = url.substring(0, uploadIndex + 8); // includes "/upload/"
+    const prefix = url.substring(0, uploadIndex + 8);
     const suffix = url.substring(uploadIndex + 8);
 
-    // Build transformation options
     const transforms: string[] = ["f_auto", "q_auto"];
-    
-    if (width) {
-      transforms.push(`w_${width}`);
-    }
-    if (height) {
-      transforms.push(`h_${height}`);
-    }
-
-    // Apply appropriate cropping behavior
+    if (width) transforms.push(`w_${width}`);
+    if (height) transforms.push(`h_${height}`);
     if (width && height) {
-      transforms.push("c_fill"); // crop to fill dimensions
+      transforms.push("c_fill");
     } else if (width || height) {
-      transforms.push("c_limit"); // scale down to fit within dimensions
+      transforms.push("c_limit");
     }
-
     const transformString = transforms.join(",");
 
-    // Check if the suffix already contains a transformation segment (e.g. "w_400,q_auto/")
     const parts = suffix.split("/");
-    const firstPart = parts[0];
+    const firstPart = parts[0] || "";
 
-    // If firstPart is a version tag (starts with v followed by numbers) or public ID (no transforms),
-    // we can just insert our transformations.
-    const isVersion = /^v\d+$/.test(firstPart);
-    const isTransformation = firstPart.includes("_") || firstPart.includes(",");
-
-    if (isTransformation) {
-      // Replace existing transformation
+    // Only replace an actual Cloudinary transform segment (e.g. "w_400,q_auto"),
+    // never a folder name containing underscores (e.g. "navjeevan_gallery").
+    const isRealTransform = CLOUDINARY_TRANSFORM_TOKEN.test(firstPart);
+    if (isRealTransform) {
       parts[0] = transformString;
       return prefix + parts.join("/");
-    } else {
-      // Insert new transformation
-      return prefix + transformString + "/" + suffix;
     }
+
+    return `${prefix}${transformString}/${suffix}`;
   } catch (error) {
     console.error("Error optimizing Cloudinary URL:", error);
     return url;

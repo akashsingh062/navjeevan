@@ -25,16 +25,13 @@ export default function Admissions() {
   const [isViewerOpen, setIsViewerOpen] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get("tab");
-      if (tabParam && ["eligibility", "fees", "process", "apply"].includes(tabParam)) {
-        if (tabParam === "process") {
-          setActiveTab("eligibility");
-        } else {
-          setActiveTab(tabParam);
-        }
-      }
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get("tab");
+    if (tabParam && ["eligibility", "fees", "process", "apply"].includes(tabParam)) {
+      const nextTab = tabParam === "process" ? "eligibility" : tabParam;
+      const timer = window.setTimeout(() => setActiveTab(nextTab), 0);
+      return () => window.clearTimeout(timer);
     }
   }, []);
   const [formData, setFormData] = useState({

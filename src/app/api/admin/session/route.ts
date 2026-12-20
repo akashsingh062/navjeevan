@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminSession";
+import { isRequestAdminAuthenticated } from "@/lib/adminSession";
 
 export async function GET() {
-  const authenticated = await isAdminAuthenticated();
+  const authenticated = await isRequestAdminAuthenticated();
   return NextResponse.json(
     { authenticated },
     {
       headers: {
-        "Cache-Control": "no-store",
+        "Cache-Control": "no-store, no-cache, must-revalidate",
       },
     },
   );

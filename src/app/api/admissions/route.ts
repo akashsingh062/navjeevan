@@ -1,5 +1,18 @@
 import { NextResponse } from "next/server";
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizePhone(value: unknown): string {
+  return String(value ?? "").replace(/[^\d+]/g, "");
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -16,7 +29,7 @@ export async function POST(request: Request) {
     if (!studentName || !fatherName || !contactNumber || !desiredClass) {
       return NextResponse.json(
         { success: false, error: "Required fields are missing." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -25,53 +38,65 @@ export async function POST(request: Request) {
       console.error("Missing RESEND_API_KEY environment variable.");
       return NextResponse.json(
         { success: false, error: "Mail service is currently misconfigured." },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
-    const toEmail = process.env.RESEND_TO_EMAIL || "njpschool2011@gmail.com";
+    const toEmail =
+      process.env.RESEND_TO_EMAIL || "navjeevanschool2011@gmail.com";
+
+    const safeStudent = escapeHtml(studentName);
+    const safeFather = escapeHtml(fatherName);
+    const safePhoneDisplay = escapeHtml(contactNumber);
+    const safePhoneHref = sanitizePhone(contactNumber);
+    const safeWaDisplay = escapeHtml(whatsappNumber);
+    const safeWaHref = sanitizePhone(whatsappNumber);
+    const safeClass = escapeHtml(desiredClass);
+    const safeMedium = escapeHtml(medium || "Not specified");
+    const safeComments = comments ? escapeHtml(comments) : "";
 
     const emailHtml = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 16px; background-color: #fafaf9;">
-        <h2 style="color: #c2185b; border-bottom: 2px solid #c2185b; padding-bottom: 10px; margin-top: 0;">New Admission Inquiry Form Submission</h2>
-        <p style="font-size: 14px; color: #424242; line-height: 1.5;">You have received a new online admission inquiry submission from the Nav Jeevan Public School web platform.</p>
-        
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 16px; background-color: #faf8f4;">
+        <h2 style="color: #b34b0e; border-bottom: 2px solid #b34b0e; padding-bottom: 10px; margin-top: 0;">New Admission Inquiry Form Submission</h2>
+        <p style="font-size: 14px; color: #4b5158; line-height: 1.5;">You have received a new online admission inquiry submission from the Nav Jeevan Public School website.</p>
         <table style="width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px;">
           <tr>
-            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #eaeaea; color: #616161;" width="40%">Student Name</td>
-            <td style="padding: 10px 5px; border-bottom: 1px solid #eaeaea; color: #212121; font-weight: bold;">${studentName}</td>
+            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #e3dcd1; color: #5a6068;" width="40%">Student Name</td>
+            <td style="padding: 10px 5px; border-bottom: 1px solid #e3dcd1; color: #17191c; font-weight: bold;">${safeStudent}</td>
           </tr>
           <tr>
-            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #eaeaea; color: #616161;">Father's/Guardian's Name</td>
-            <td style="padding: 10px 5px; border-bottom: 1px solid #eaeaea; color: #212121;">${fatherName}</td>
+            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #e3dcd1; color: #5a6068;">Father's/Guardian's Name</td>
+            <td style="padding: 10px 5px; border-bottom: 1px solid #e3dcd1; color: #17191c;">${safeFather}</td>
           </tr>
           <tr>
-            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #eaeaea; color: #616161;">Contact Phone Number</td>
-            <td style="padding: 10px 5px; border-bottom: 1px solid #eaeaea; color: #212121;"><a href="tel:${contactNumber}">${contactNumber}</a></td>
+            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #e3dcd1; color: #5a6068;">Contact Phone Number</td>
+            <td style="padding: 10px 5px; border-bottom: 1px solid #e3dcd1; color: #17191c;"><a href="tel:${safePhoneHref}">${safePhoneDisplay}</a></td>
           </tr>
           <tr>
-            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #eaeaea; color: #616161;">WhatsApp Number</td>
-            <td style="padding: 10px 5px; border-bottom: 1px solid #eaeaea; color: #212121;">${whatsappNumber ? `<a href="https://wa.me/91${whatsappNumber}">${whatsappNumber}</a>` : "Not provided"}</td>
+            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #e3dcd1; color: #5a6068;">WhatsApp Number</td>
+            <td style="padding: 10px 5px; border-bottom: 1px solid #e3dcd1; color: #17191c;">${safeWaDisplay ? `<a href="https://wa.me/91${safeWaHref}">${safeWaDisplay}</a>` : "Not provided"}</td>
           </tr>
           <tr>
-            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #eaeaea; color: #616161;">Desired Admission Class</td>
-            <td style="padding: 10px 5px; border-bottom: 1px solid #eaeaea; color: #c2185b; font-weight: bold;">${desiredClass}</td>
+            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #e3dcd1; color: #5a6068;">Desired Admission Class</td>
+            <td style="padding: 10px 5px; border-bottom: 1px solid #e3dcd1; color: #b34b0e; font-weight: bold;">${safeClass}</td>
           </tr>
           <tr>
-            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #eaeaea; color: #616161;">Preferred Medium</td>
-            <td style="padding: 10px 5px; border-bottom: 1px solid #eaeaea; color: #212121;">${medium || "Not specified"}</td>
+            <td style="padding: 10px 5px; font-weight: bold; border-bottom: 1px solid #e3dcd1; color: #5a6068;">Preferred Medium</td>
+            <td style="padding: 10px 5px; border-bottom: 1px solid #e3dcd1; color: #17191c;">${safeMedium}</td>
           </tr>
         </table>
-        
-        ${comments ? `
-          <div style="margin-top: 25px; padding: 15px; background-color: #ffffff; border-left: 4px solid #c2185b; border-radius: 8px; border-top: 1px solid #eaeaea; border-right: 1px solid #eaeaea; border-bottom: 1px solid #eaeaea;">
-            <h4 style="margin: 0 0 8px 0; color: #424242; font-size: 13px;">Additional Inquiries / Comments:</h4>
-            <p style="margin: 0; font-size: 13px; color: #616161; line-height: 1.5; white-space: pre-wrap;">${comments}</p>
+        ${
+          safeComments
+            ? `
+          <div style="margin-top: 25px; padding: 15px; background-color: #ffffff; border: 1px solid #e3dcd1; border-radius: 8px;">
+            <h4 style="margin: 0 0 8px 0; color: #17191c; font-size: 13px;">Additional Inquiries / Comments:</h4>
+            <p style="margin: 0; font-size: 13px; color: #4b5158; line-height: 1.5; white-space: pre-wrap;">${safeComments}</p>
           </div>
-        ` : ""}
-        
-        <div style="margin-top: 30px; border-top: 1px solid #eaeaea; padding-top: 15px; font-size: 11px; color: #9e9e9e; text-align: center;">
-          This message was auto-generated by the Nav Jeevan Public School web platform.
+        `
+            : ""
+        }
+        <div style="margin-top: 30px; border-top: 1px solid #e3dcd1; padding-top: 15px; font-size: 11px; color: #5a6068; text-align: center;">
+          This message was auto-generated by the Nav Jeevan Public School website.
         </div>
       </div>
     `;
@@ -85,7 +110,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from: "onboarding@resend.dev",
         to: toEmail,
-        subject: `New Admission Inquiry: ${studentName} (${desiredClass})`,
+        subject: `New Admission Inquiry: ${String(studentName).slice(0, 80)} (${String(desiredClass).slice(0, 40)})`,
         html: emailHtml,
       }),
     });
@@ -99,12 +124,10 @@ export async function POST(request: Request) {
         if (parsed.message) {
           errorMessage = parsed.message;
         }
-      } catch {
-        // Ignore parsing errors
-      }
+      } catch {}
       return NextResponse.json(
         { success: false, error: errorMessage },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -116,7 +139,7 @@ export async function POST(request: Request) {
       error instanceof Error ? error.message : "An unexpected error occurred.";
     return NextResponse.json(
       { success: false, error: errorMessage },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -18,24 +18,29 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("preferred_language") as Language;
+    const savedLang = localStorage.getItem("preferred_language") as Language | null;
     const timer = setTimeout(() => {
       if (savedLang === "en" || savedLang === "hi") {
         setLanguageState(savedLang);
+        document.documentElement.lang = savedLang;
       }
       setIsMounted(true);
     }, 0);
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     localStorage.setItem("preferred_language", lang);
+    document.documentElement.lang = lang;
   };
 
   const toggleLanguage = () => {
-    const newLang = language === "en" ? "hi" : "en";
-    setLanguage(newLang);
+    setLanguage(language === "en" ? "hi" : "en");
   };
 
   return (
@@ -48,12 +53,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 export function useLanguage() {
   const context = useContext(LanguageContext);
   if (!context) {
-
     return {
       language: "en" as Language,
       setLanguage: () => {},
       toggleLanguage: () => {},
-      isMounted: false
+      isMounted: false,
     };
   }
   return context;

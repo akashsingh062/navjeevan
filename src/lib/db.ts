@@ -16,6 +16,15 @@ interface MongooseCache {
   promise: Promise<typeof mongoose> | null;
 }
 
+interface DnsAnswer {
+  data: string;
+}
+
+interface DnsJsonResponse {
+  Status: number;
+  Answer?: DnsAnswer[];
+}
+
 declare global {
   var mongoose: MongooseCache | undefined;
 }
@@ -29,15 +38,16 @@ async function resolveMongoSrv(srvUri: string): Promise<string> {
   const match = srvUri.match(/^mongodb\+srv:\/\/([^:]+):([^@]+)@([^/?#]+)([^?#]*)(.*)$/);
   if (!match) return srvUri;
 
-  const [_, username, password, srvHost, dbPath, optionsPart] = match;
+  const username = match[1];
+  const password = match[2];
+  const srvHost = match[3];
+  const dbPath = match[4];
+  const optionsPart = match[5];
   const dbName = dbPath ? dbPath.replace(/^\//, "") : "";
 
-  console.log("[DNS Fix] Resolving MongoDB Atlas SRV host via DNS-over-HTTPS (DoH)...");
-
-  // Fetch hostnames using Google/Cloudflare DoH APIs
   const dnsProviders = [
     `https://dns.google/resolve?name=_mongodb._tcp.${srvHost}&type=SRV`,
-    `https://cloudflare-dns.com/dns-query?name=_mongodb._tcp.${srvHost}&type=SRV`
+    `https://cloudflare-dns.com/dns-query?name=_mongodb._tcp.${srvHost}&type=SRV`,
   ];
 
   for (const url of dnsProviders) {
@@ -47,31 +57,34 @@ async function resolveMongoSrv(srvUri: string): Promise<string> {
         headers["accept"] = "application/dns-json";
       }
 
-      const res = await fetch(url, { headers, next: { revalidate: 3600 } } as any);
+      const res = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(8000),
+      });
       if (!res.ok) continue;
-      
-      const data = await res.json();
+
+      const data = (await res.json()) as DnsJsonResponse;
       if (data.Status !== 0 || !data.Answer || data.Answer.length === 0) continue;
 
-      const hosts = data.Answer.map((ans: any) => {
+      const hosts = data.Answer.map((ans: DnsAnswer) => {
         const parts = ans.data.split(/\s+/);
         const target = parts[3].replace(/\.$/, "");
         const port = parts[2];
         return `${target}:${port}`;
       }).join(",");
 
-      // Resolve options via TXT record
       let txtOptions = "";
       for (const txtUrl of [
         `https://dns.google/resolve?name=${srvHost}&type=TXT`,
-        `https://cloudflare-dns.com/dns-query?name=${srvHost}&type=TXT`
+        `https://cloudflare-dns.com/dns-query?name=${srvHost}&type=TXT`,
       ]) {
         try {
           const txtRes = await fetch(txtUrl, {
-            headers: txtUrl.includes("cloudflare") ? { "accept": "application/dns-json" } : {}
+            headers: txtUrl.includes("cloudflare") ? { accept: "application/dns-json" } : {},
+            signal: AbortSignal.timeout(8000),
           });
           if (txtRes.ok) {
-            const txtData = await txtRes.json();
+            const txtData = (await txtRes.json()) as DnsJsonResponse;
             if (txtData.Status === 0 && txtData.Answer && txtData.Answer.length > 0) {
               const txtRaw = txtData.Answer[0].data;
               txtOptions = txtRaw.replace(/^"|"$/g, "");
@@ -79,7 +92,7 @@ async function resolveMongoSrv(srvUri: string): Promise<string> {
             }
           }
         } catch {
-          // ignore error and try next
+          // ignore error and try next provider
         }
       }
 
@@ -90,9 +103,7 @@ async function resolveMongoSrv(srvUri: string): Promise<string> {
         if (cleanOpts) finalQuery += `&${cleanOpts}`;
       }
 
-      const standardUri = `mongodb://${username}:${password}@${hosts}/${dbName}?${finalQuery}`;
-      console.log("[DNS Fix] Successfully converted SRV URI to standard URI bypassing local DNS.");
-      return standardUri;
+      return `mongodb://${username}:${password}@${hosts}/${dbName}?${finalQuery}`;
     } catch (err) {
       console.warn("[DNS Fix] Resolution provider failed:", url, err);
     }

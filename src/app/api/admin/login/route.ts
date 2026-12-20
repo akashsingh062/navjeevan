@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
-  ADMIN_SESSION_COOKIE,
-  createAdminSessionValue,
-  getAdminSessionCookieOptions,
-  safeCompare,
+  createAdminSessionToken,
+  safeEqual,
+  setAdminSessionCookie,
 } from "@/lib/adminSession";
 
 const loginSchema = z.object({
@@ -14,45 +13,53 @@ const loginSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const envUsername = process.env.ADMIN_USERNAME;
-    const envPassword = process.env.ADMIN_PASSWORD;
-    const sessionSecret = process.env.ADMIN_SESSION_SECRET;
-
-    if (!envUsername || !envPassword || !sessionSecret || sessionSecret.trim().length < 16) {
-      console.error(
-        "Admin authentication misconfigured: ADMIN_USERNAME, ADMIN_PASSWORD, and ADMIN_SESSION_SECRET (min 16 chars) are required.",
-      );
-      return NextResponse.json(
-        { success: false, message: "Server authentication is not configured." },
-        { status: 500 },
-      );
-    }
-
     const body = await request.json();
     const validatedData = loginSchema.parse(body);
 
-    const usernameMatch = safeCompare(validatedData.username, envUsername);
-    const passwordMatch = safeCompare(validatedData.password, envPassword);
+    const envUsername = process.env.ADMIN_USERNAME;
+    const envPassword = process.env.ADMIN_PASSWORD;
 
-    if (!usernameMatch || !passwordMatch) {
+    if (!envUsername || !envPassword) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Admin login is not configured on the server.",
+        },
+        { status: 503 },
+      );
+    }
+
+    const userMatch = safeEqual(validatedData.username, envUsername);
+    const passMatch = safeEqual(validatedData.password, envPassword);
+
+    if (!userMatch || !passMatch) {
       return NextResponse.json(
         { success: false, message: "Invalid username or password" },
         { status: 401 },
       );
     }
 
-    const sessionToken = createAdminSessionValue(envUsername);
+    const token = createAdminSessionToken(envUsername);
+    if (!token) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Session signing secret is not configured on the server.",
+        },
+        { status: 503 },
+      );
+    }
+
     const response = NextResponse.json({ success: true });
-    response.cookies.set(
-      ADMIN_SESSION_COOKIE,
-      sessionToken,
-      getAdminSessionCookieOptions(),
-    );
+    setAdminSessionCookie(response, token);
     return response;
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { success: false, message: error.issues[0]?.message || "Invalid input data." },
+        {
+          success: false,
+          message: error.issues[0]?.message || "Invalid input data.",
+        },
         { status: 400 },
       );
     }
