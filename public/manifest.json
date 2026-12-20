@@ -1,25 +1,24 @@
 {
   "name": "Nav Jeevan Public School",
   "short_name": "NJPS",
-  "description": "Nav Jeevan Public School Khabharabhar, Kaptanganj, Kushinagar. Smart classrooms, advanced computer IT labs, and holistic student guidance.",
+  "description": "Nav Jeevan Public School Khabharabhar, Kaptanganj, Kushinagar. Smart classrooms, computer lab, and bilingual education from Nursery to Class VIII.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FAFAF7",
-  "theme_color": "#D4621A",
-  "status_bar": "default",
+  "background_color": "#FAF8F4",
+  "theme_color": "#B34B0E",
   "icons": [
     {
       "src": "/navjeevanLogo.jpeg",
       "sizes": "192x192",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/navjeevanLogo.jpeg",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
